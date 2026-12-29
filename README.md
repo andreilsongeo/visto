@@ -18,6 +18,18 @@ atividade a atividade — presença, entrega, participação — e querem a
 média do período e a situação do ano saindo do mesmo registro, em vez de
 refazer a conta turma por turma a cada fechamento.
 
+## Demonstração
+
+Quer conhecer antes de instalar? Abra a
+**[demonstração do Visto!](https://andreilsongeo.github.io/visto/)**:
+ela roda direto no navegador com uma turma fictícia de exemplo —
+sinais, componentes, ano, recuperação, Avaliação Especial e
+relatórios funcionando. Nada é salvo em servidor: fechar a página
+apaga o que foi mexido, e os botões de baixar/abrir backup JSON
+guardam e retomam o trabalho no seu próprio arquivo. Para uso de
+verdade, com os dados guardados na conta da escola, o caminho é a
+edição planilha do [INSTALAR.md](INSTALAR.md).
+
 ## Como funciona
 
 O menu segue os momentos do trabalho: **Aula · Atividades · Notas ·
