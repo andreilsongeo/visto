@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visto! — caderneta de avaliação contínua</title>
+<style>
+  :root{
+    --fundo:#14231b; --superficie:#1d3327; --superficie2:#24402f;
+    --verde:#379f7a; --verde2:#78ae62; --lima:#e0fbac; --areia:#bbb749;
+    --texto:#f2f7ef; --muted:#b9cdbd; --borda:#3b5a45;
+    --vermelho:#ff9a8a; --ambar:#ffd98a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+  header{padding:18px 20px 10px;max-width:1400px;margin:auto}
+  .marca{display:flex;align-items:center;gap:14px}
+  .marca img{width:58px;height:58px;border-radius:14px}
+  h1{margin:0;font-size:1.7rem;line-height:1.1}
+  .subtitulo{color:var(--lima);font-weight:650}
+  .selo{display:inline-block;background:var(--superficie2);border:1px solid var(--borda);color:var(--muted);border-radius:999px;padding:1px 9px;font-size:.78rem;margin-left:8px;vertical-align:middle}
+  .sub{color:var(--muted);margin-top:8px}
+  main{max-width:1400px;margin:auto;padding:10px 20px 40px}
+  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:12px;margin-bottom:14px}
+  .barra label{font-size:.9rem;color:var(--muted)}
+  select,input[type=text],input[type=number],input[type=date]{background:#102018;color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:7px 9px;font:inherit}
+  input[type=number]{width:72px;text-align:center}
+  button{background:var(--verde);color:#08130d;border:0;border-radius:9px;padding:8px 13px;font:inherit;font-weight:650;cursor:pointer}
+  button.secundario{background:var(--superficie2);color:var(--texto);border:1px solid var(--borda)}
+  button:disabled{opacity:.55;cursor:wait}
+  button:hover{filter:brightness(1.08)}
+  .aviso{background:#2a341f;border:1px solid #66713d;color:#eef3d8;border-radius:12px;padding:10px 13px;margin-bottom:14px}
+  .rolagem{overflow-x:auto;background:var(--superficie);border:1px solid var(--borda);border-radius:14px}
+  table{border-collapse:collapse;width:100%;min-width:1080px}
+  th,td{border-bottom:1px solid var(--borda);padding:7px 6px;text-align:center;vertical-align:middle}
+  th{background:#183125;color:var(--lima);font-size:.82rem;line-height:1.25}
+  td.nome,th.nome{text-align:left;min-width:190px;font-weight:600}
+  #fichaAtividades th:first-child,#fichaAtividades td:first-child,
+  #fichaNotas th:first-child,#fichaNotas td:first-child{position:sticky;left:0;z-index:2;background:var(--superficie);min-width:42px}
+  #fichaNotas th:nth-child(2),#fichaNotas td:nth-child(2){position:sticky;left:42px;z-index:2;background:var(--superficie);min-width:42px}
+  #fichaAtividades th.nome,#fichaAtividades td.nome{position:sticky;left:42px;z-index:2;background:var(--superficie);box-shadow:6px 0 8px -6px rgba(0,0,0,.55)}
+  #fichaNotas th.nome,#fichaNotas td.nome{position:sticky;left:84px;z-index:2;background:var(--superficie);box-shadow:6px 0 8px -6px rgba(0,0,0,.55)}
+  #fichaAtividades thead th,#fichaNotas thead th{background:#183125;z-index:3}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--verde);vertical-align:middle}
+  tr.selecionado td{background:#294735}
+  .resultado-sorteio{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+  .grupo-sorteado{background:#102018;border:1px solid var(--borda);border-radius:12px;padding:11px 13px}
+  .grupo-sorteado strong{color:var(--lima)}
+  .grupo-sorteado ul{margin:7px 0 0;padding-left:20px}
+  .sorteado{font-size:1.35rem;font-weight:800;color:var(--lima);margin-top:10px}
+  .sinal{width:48px;height:38px;font-size:1rem;background:#102018;color:var(--muted);border:1px solid var(--borda)}
+  .sinal.pp{background:var(--verde);color:#06130c}
+  .sinal.pm{background:#7d9b4e;color:#101607}
+  .sinal.mp{background:#a68b3f;color:#171104}
+  .sinal.mm{background:#5c3530;color:#ffd9d2}
+  .rotulo-atividade{width:82px;text-align:center;font-size:.82rem}
+  .mini{font-size:.74rem;color:var(--muted);display:block;margin-top:3px}
+  .media{font-weight:800;font-size:1.05rem;color:var(--lima)}
+  .abaixo{color:var(--vermelho)!important}
+  .extra-motivo{width:130px;font-size:.82rem}
+  .painel{margin-top:18px;background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:14px}
+  .painel h2{margin:0 0 6px;font-size:1.15rem}
+  .painel p{color:var(--muted);margin:0 0 12px}
+  .status{font-weight:700}
+  .ok{color:var(--lima)} .rec{color:var(--ambar)} .rep{color:var(--vermelho)}
+  .componentes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .componente{background:#102018;border:1px solid var(--borda);border-radius:999px;padding:6px 10px}
+  .componente label{color:var(--texto)}
+  footer{max-width:1400px;margin:auto;padding:0 20px 28px;color:var(--muted);font-size:.9rem}
+  .topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .momentos{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow-x:auto;background:var(--fundo);padding:10px 0;margin-bottom:12px;scrollbar-width:thin}
+  .momentos button{flex:1 0 auto;min-height:48px;white-space:nowrap;background:var(--superficie);color:var(--muted);border:1px solid var(--borda);padding:13px 14px;font-size:1rem}
+  .momentos button.menu-apoio{background:#102018;border-style:dashed}
+  .momentos button.ativo{background:var(--lima);color:#1f1c0d;border-color:var(--lima);border-style:solid}
+  .menu-sep{flex:0 0 1px;background:var(--borda);margin:6px 2px}
+  [hidden]{display:none!important}
+  .subpainel{background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-top:14px}
+  .subpainel h3{margin:0 0 6px;color:var(--lima)}
+  .subpainel .explica{color:var(--muted);margin:0 0 12px}
+  .subtitulo-painel{margin:20px 0 4px;color:var(--lima);font-size:1rem}
+  .resumo-config{font-size:1.02rem;line-height:1.55;color:var(--texto)!important}
+  select,input[type=text],input[type=number],input[type=date]{max-width:100%}
+  .grade-campos label{min-width:0}
+  .tela{display:none}.tela.ativa{display:block}
+  .tela h2{margin:4px 0 6px}.tela .explica{color:var(--muted);margin:0 0 14px}
+  details.ajustes{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;padding:10px 13px;margin-bottom:14px}
+  details.ajustes summary{cursor:pointer;font-weight:700;color:var(--lima)}
+  details.ajustes .componentes{margin-top:12px}
+  .lista-aula{background:var(--superficie);border:1px solid var(--borda);border-radius:14px;overflow:hidden}
+  .linha-aula{display:grid;grid-template-columns:42px 42px 1fr 64px;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--borda)}
+  .linha-aula:last-child{border-bottom:0}.linha-aula.selecionado{background:#294735}
+  .linha-aula .nome-aula{font-weight:650}.linha-aula .sinal{width:58px;height:44px;font-size:1.05rem}
+  .previa-lista{display:grid;gap:8px;margin:12px 0}
+  .previa-item{display:flex;gap:10px;align-items:flex-start;background:#102018;border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+  .previa-item .detalhe{color:var(--muted);font-size:.88rem}
+  #statusSalvar{color:var(--muted);font-size:.88rem}
+  #salvarAgora{font-size:1rem;padding:10px 18px}
+  #salvarAgora.erro{background:#7a3a32;color:#ffe3dd}
+
+  .cartoes-relatorios{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+  .cartao-relatorio{background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .cartao-relatorio h3{margin:0;font-size:1.08rem;color:var(--lima)}
+  .cartao-relatorio p{margin:0;color:var(--muted);flex:1}
+  .cartao-relatorio .campos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .cartao-relatorio label{font-size:.9rem;color:var(--muted)}
+  .previa-grupos{color:var(--muted);font-size:.92rem}
+  textarea{width:100%;min-height:110px;background:#102018;color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:10px;font:inherit}
+  .portas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+  .porta{background:#102018;border:1px solid var(--borda);border-radius:12px;padding:12px}
+  .porta strong{color:var(--lima)}
+  .grade-campos{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+  .grade-campos label{display:grid;gap:4px;color:var(--muted);font-size:.9rem}
+  .previa-grupos strong{color:var(--lima)}
+  .logo-config{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:12px}
+  .logo-previa{background:#ffffff;border-radius:12px;padding:10px;min-width:150px;min-height:92px;display:flex;align-items:center;justify-content:center;color:#444444;font-size:.85rem;text-align:center}
+  .logo-previa img{max-width:190px;max-height:96px;object-fit:contain}
+  #statusLogo{color:var(--muted);font-size:.9rem}
+  @media(max-width:640px){main{padding:8px 10px 32px}header{padding:14px 12px 4px}.momentos{flex-wrap:wrap;overflow-x:visible}.momentos button{flex:1 1 29%;font-size:.93rem;padding:12px 6px}.menu-sep{display:none}.linha-aula{grid-template-columns:38px 34px 1fr 60px;padding:8px}.barra .componentes{width:100%}.barra select{flex:1 1 140px;min-width:0}}
+  @media print{
+    body{background:#fff;color:#000} header,main,footer{max-width:none;padding:0}
+    .barra,.aviso,.nao-imprimir,.momentos,details.ajustes{display:none!important}
+    .tela{display:none!important}#tela-atividades,#tela-notas,#tela-ano{display:block!important}#tela-relatorios{display:none!important}
+    .rolagem,.painel{background:#fff;border:0;border-radius:0;overflow:visible}
+    table{min-width:0;font-size:10px} th{background:#e7f0e7!important;color:#000}
+    td,th{border:1px solid #999;padding:4px 3px}
+    .sinal{background:#fff!important;color:#000!important;border:0;width:auto;height:auto}
+    input,select{border:0;background:#fff;color:#000;padding:0}
+    .media,.ok,.rec,.rep{color:#000!important}
+    table th.nome,table td.nome{position:static;box-shadow:none;background:#fff}
+    .painel{page-break-before:always}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <img id="iconeVisto" alt="Ícone do Visto!: visto de caneta verde terminando em ++" width="58" height="58">
+    <div>
+      <h1>Visto!<span class="selo">distribuição · passo 3 · ajuste 1</span></h1>
+      <div class="subtitulo">caderneta de avaliação contínua</div>
+    </div>
+  </div>
+  <div class="sub" id="cabecalho">Carregando o Visto!…</div>
+</header>
+<main>
+  <div class="barra nao-imprimir topo">
+    <div><strong id="cabecalhoTurma">—</strong><span class="mini">distribuição · passo 3 · ajuste 1 · com Base Comum ou uso individual</span></div>
+    <div class="componentes">
+      <label for="alocacao">Turma · disciplina</label>
+      <select id="alocacao"></select>
+      <label for="periodo">Período</label>
+      <select id="periodo"></select>
+      <button id="visualizarFicha" type="button" class="secundario">Visualizar ficha</button>
+      <button id="salvarAgora" type="button">Salvar agora</button>
+      <span id="statusSalvar" aria-live="polite"></span>
+    </div>
+  </div>
+
+
+  
+
+  
+
+  
+
+  
+
+
+  
+
+  <nav class="momentos nao-imprimir" aria-label="Menu do Visto!">
+    <button type="button" data-tela="aula" onclick="trocarTela('aula')">Aula</button>
+    <button type="button" data-tela="atividades" onclick="trocarTela('atividades')">Atividades</button>
+    <button type="button" data-tela="notas" onclick="trocarTela('notas')">Notas</button>
+    <button type="button" data-tela="ano" onclick="trocarTela('ano')">Ano</button>
+    <button type="button" data-tela="relatorios" onclick="trocarTela('relatorios')">Relatórios</button>
+    <span class="menu-sep" aria-hidden="true"></span>
+    <button type="button" class="menu-apoio" data-tela="turmas" onclick="trocarTela('turmas')">Turmas</button>
+    <button type="button" class="menu-apoio" data-tela="configuracoes" onclick="trocarTela('configuracoes')">Configurações</button>
+  </nav>
+  <script>
+    function trocarTela(tela){
+      document.querySelectorAll("[data-tela]").forEach(function(el){
+        el.classList.toggle("ativo", el.dataset.tela === tela);
+      });
+      ["aula","atividades","notas","ano","relatorios","turmas","configuracoes"].forEach(function(nome){
+        var secao = document.getElementById("tela-"+nome);
+        if(secao) secao.classList.toggle("ativa", nome === tela);
+      });
+      if(window.__cadernetaEstado){ window.__cadernetaEstado.tela = tela; }
+    }
+  </script>
+
+  
+
+  
+
+  <section id="tela-aula" class="tela nao-imprimir" aria-label="Aula">
+    <h2>Aula</h2>
+    <p class="explica">Marque quem está presente, escolha a atividade do dia e toque no sinal de cada estudante.</p>
+    <section class="barra" aria-label="Atividade do dia">
+      <label for="atividadeAtual"><strong>Atividade do dia</strong></label>
+      <select id="atividadeAtual"></select>
+      <strong id="contagemPresentes">0 presentes</strong>
+      <button id="selecionarPresentes" type="button" class="secundario">Marcar todos presentes</button>
+      <button id="limparPresentes" type="button" class="secundario">Limpar presença</button>
+      <button id="presentesMaisMais" type="button">Presentes ++</button>
+    </section>
+    <div id="listaAula" class="lista-aula"></div>
+    <section class="painel" aria-label="Sorteio de grupos e estudante">
+      <h2>Sorteio em sala</h2>
+      <p>Usa somente os presentes marcados. Se ninguém estiver marcado, usa a turma inteira.</p>
+      <div class="componentes">
+        <strong>Grupos de</strong>
+        <button type="button" class="secundario" data-grupo="2">Duplas</button>
+        <button type="button" class="secundario" data-grupo="3">Trios</button>
+        <button type="button" class="secundario" data-grupo="4">Quartetos</button>
+        <label for="tamanhoGrupo">Outro tamanho</label>
+        <input id="tamanhoGrupo" type="number" min="2" max="20" step="1" value="5">
+        <button id="sortearGrupos" type="button">Sortear grupos</button>
+        <button id="sortearUm" type="button">Sortear um estudante</button>
+        <label><input id="semRepetir" type="checkbox" checked> Não repetir o sorteado</label>
+        <button id="reiniciarSorteio" type="button" class="secundario">Reiniciar sorteio</button>
+      </div>
+      <div id="resultadoSorteio" aria-live="polite"></div>
+    </section>
+  </section>
+
+  <section id="tela-atividades" class="tela" aria-label="Atividades">
+    <h2>Atividades</h2>
+    <p class="explica">Os sinais do período e o ATVS calculado. Toque num sinal para alternar ++ → +- → -+ → --.</p>
+    <details class="ajustes nao-imprimir">
+    <summary>Ajustes da ficha</summary>
+    <div class="componentes">
+      <button id="adicionarAtividade" type="button" class="secundario">+ Atividade</button>
+      <button id="removerAtividade" type="button" class="secundario">− Atividade</button>
+    </div>
+  </details>
+    <div class="rolagem"><table id="fichaAtividades" aria-label="Sinais das atividades"></table></div>
+  </section>
+
+  <section id="tela-notas" class="tela" aria-label="Notas">
+    <h2>Notas</h2>
+    <p class="explica">Componentes do período, ponto extra e média. Use os checkboxes para atribuir nota ou extra a vários estudantes de uma vez.</p>
+    <details class="ajustes nao-imprimir">
+      <summary>Ajustar componentes</summary>
+      <div class="componentes">
+        <div class="componentes" id="listaComponentes"></div>
+        <input id="novoComponente" type="text" placeholder="Novo componente, ex.: Feira de Ciências" style="width:260px">
+        <button id="adicionarComponente" type="button" class="secundario">Adicionar componente</button>
+      </div>
+    </details>
+    <section class="barra nao-imprimir" aria-label="Nota para selecionados ou turma inteira">
+      <strong id="contagemSelecao">0 selecionados</strong>
+      <button id="selecionarTodos" type="button" class="secundario">Selecionar turma inteira</button>
+      <button id="limparSelecao" type="button" class="secundario">Limpar seleção</button>
+      <label for="destinoMassa">Atribuir em</label>
+      <select id="destinoMassa"></select>
+      <label for="valorMassa">Valor</label>
+      <input id="valorMassa" type="number" min="0" max="10" step="0.1" value="1">
+      <label for="motivoMassa">Motivo</label>
+      <input id="motivoMassa" type="text" placeholder="Ex.: campanha de arrecadação" style="width:250px">
+      <label><input id="somarExtra" type="checkbox" checked> Somar ao ponto extra existente</label>
+      <button id="aplicarMassa" type="button">Aplicar aos selecionados</button>
+    </section>
+    <div class="rolagem"><table id="fichaNotas" aria-label="Notas do período"></table></div>
+  </section>
+
+  <section id="tela-ano" class="tela" aria-label="Ano inteiro">
+    <h2>Ano inteiro e recuperação</h2>
+    <p class="explica" id="explicaAno">Meta anual: <strong>24 pontos</strong>. Recuperação: <strong>(média anual × 2 + prova) ÷ 3 ≥ 5,0</strong>. Média anual abaixo de <strong>2,5</strong> reprova sem recuperação. O período da ficha entra automaticamente, sem contar duas vezes.</p>
+    <div class="rolagem"><table id="anual" aria-label="Acompanhamento anual"></table></div>
+  </section>
+
+  <section id="tela-relatorios" class="tela nao-imprimir" aria-label="Relatórios">
+    <h2>Relatórios</h2>
+    <p class="explica">Folhas para imprimir ou gerar PDF, em preto e branco, com o timbre da escola. Cada cartão abre a prévia em outra aba — quem decide imprimir é você. Na prévia dá para trocar entre <strong>retrato e paisagem</strong> e ligar <strong>caber em uma página</strong>; a última escolha de cada relatório fica lembrada neste navegador. Tudo sai dos dados já lançados, sem digitação nova.</p>
+    <div class="cartoes-relatorios">
+      <article class="cartao-relatorio">
+        <h3>Ficha do período</h3>
+        <p>A relação de notas do período aberto: atividades com os sinais, componentes, extra quando houver e média, no modelo da sua ficha de papel.</p>
+        <div class="campos"><button type="button" data-relatorio="ficha-periodo">Visualizar ficha do período</button></div>
+      </article>
+      <article class="cartao-relatorio">
+        <h3>Ficha anual</h3>
+        <p>A média de cada período, o total de pontos rumo aos 24, a média anual e a situação de cada estudante. Período sem média sai com “—”, nunca zero inventado.</p>
+        <div class="campos"><button type="button" data-relatorio="ficha-anual">Visualizar ficha anual</button></div>
+      </article>
+      <article class="cartao-relatorio">
+        <h3>Lista de assinatura</h3>
+        <p>Para prova ou atividade avaliativa: número, nome, matrícula e coluna larga de assinatura, com altura real de escrita.</p>
+        <div class="campos">
+          <label for="tituloAssinatura">Título</label>
+          <input id="tituloAssinatura" type="text" style="width:min(280px,100%)" placeholder="Ex.: Avaliação de Geografia">
+          <label for="dataAssinatura">Data</label>
+          <input id="dataAssinatura" type="date">
+        </div>
+        <div class="campos"><button type="button" data-relatorio="assinatura">Visualizar lista de assinatura</button></div>
+      </article>
+      <article class="cartao-relatorio">
+        <h3>Grupos de trabalho — mural</h3>
+        <p>Grupos sorteados em folha de fonte grande para fixar no mural da sala, um bloco numerado por grupo.</p>
+        <p class="previa-grupos" id="baseGrupos">Base do sorteio: turma inteira.</p>
+        <div class="campos">
+          <label for="tamanhoGrupoMural">Tamanho do grupo</label>
+          <select id="tamanhoGrupoMural">
+            <option value="2">Duplas (2)</option>
+            <option value="3" selected>Trios (3)</option>
+            <option value="4">Quartetos (4)</option>
+            <option value="outro">Outro tamanho</option>
+          </select>
+          <input id="tamanhoGrupoMuralOutro" type="number" min="2" max="20" step="1" value="5" aria-label="Outro tamanho de grupo" hidden>
+        </div>
+        <div class="previa-grupos" id="previaGruposMural" aria-live="polite"></div>
+        <div class="campos">
+          <button type="button" id="sortearGruposMural" class="secundario">Sortear grupos</button>
+          <button type="button" id="usarSorteioAula" class="secundario" hidden>Usar o sorteio da Aula</button>
+          <button type="button" data-relatorio="grupos" id="visualizarGrupos" disabled>Visualizar folha do mural</button>
+        </div>
+      </article>
+      <article class="cartao-relatorio">
+        <h3>Mapa de notas</h3>
+        <p>Todo mundo numa folha só, para conferência e conselho de classe: componentes e média do período, ou médias do ano com a situação.</p>
+        <div class="campos">
+          <label for="modoMapa">Mapa</label>
+          <select id="modoMapa">
+            <option value="periodo">Do período aberto</option>
+            <option value="ano">Do ano inteiro</option>
+          </select>
+        </div>
+        <div class="campos"><button type="button" data-relatorio="mapa">Visualizar mapa de notas</button></div>
+      </article>
+      <article class="cartao-relatorio">
+        <h3>Aprovados e recuperação</h3>
+        <p>Listas separadas por situação, com contagens: aprovados direto, aprovados com recuperação, em recuperação com a nota necessária na prova, retidos por nota e quem ainda não tem fechamento completo.</p>
+        <div class="campos"><button type="button" data-relatorio="situacao">Visualizar aprovados e recuperação</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="tela-turmas" class="tela nao-imprimir" aria-label="Turmas">
+    <h2>Turmas</h2>
+    <p class="explica">De onde vêm suas turmas: da Base Comum da escola ou do uso individual. Isto se configura uma vez — no dia a dia, seu lugar é a Aula.</p>
+    <div id="semTurma" class="aviso nao-imprimir" hidden>
+    Nenhuma turma ainda. Escolha uma das duas portas aqui embaixo: ler da Base Comum da escola ou uso individual, criando a turma e colando a lista de assinatura.
+  </div>
+    <div id="painelInicio">
+    <div class="portas">
+      <div class="porta"><strong>Minha escola tem Base Comum</strong>
+        <p style="color:var(--muted)">Turmas, disciplinas, estudantes e timbre vêm da base da escola, sem redigitar.</p>
+        <button type="button" id="portaBase" class="secundario">Ler da Base Comum</button></div>
+      <div class="porta"><strong>Uso individual, sem Base Comum</strong>
+        <p style="color:var(--muted)">Para o professor usar sozinho: informe a escola uma vez, crie suas turmas e cole a lista de assinatura. Nada sai desta planilha.</p>
+        <button type="button" id="portaIndividual" class="secundario">Uso individual</button></div>
+    </div>
+  </div>
+    <section class="subpainel" id="painelBase" hidden aria-label="Ler da Base Comum">
+    <h3>Ler da Base Comum</h3>
+    <p style="color:var(--muted)">O Visto! lê a Base Comum sem escrever nela e sem ler atipia, laudo ou CID. Confira a prévia e marque as suas alocações — nada entra antes da sua confirmação, e reler não duplica. Reler também traz o timbre da escola (subtítulo, endereço e logo) para a ficha impressa, sem reimportar estudantes.</p>
+    <div class="componentes">
+      <label for="enderecoBase">Endereço ou ID da Base Comum</label>
+      <input id="enderecoBase" type="text" style="width:min(520px,100%)" placeholder="Cole o link da planilha da Base Comum">
+      <button id="lerBase" type="button">Ler da Base Comum</button>
+    </div>
+    <div id="previaBase" aria-live="polite"></div>
+  </section>
+    <section class="subpainel" id="painelAvulso" hidden aria-label="Uso individual">
+    <h3>Uso individual (sem Base Comum)</h3>
+    <p class="explica">Escola, turmas e lista de estudantes. Configura uma vez; depois, seu lugar é a Aula.</p>
+    <div class="grade-campos">
+      <label>Nome da escola <input id="avEscola" type="text" style="width:260px"></label>
+      <label>Município <input id="avMunicipio" type="text" style="width:150px"></label>
+      <label>UF <input id="avUf" type="text" style="width:60px" maxlength="2"></label>
+      <label>Seu nome (professor) <input id="avProfessor" type="text" style="width:220px"></label>
+      <label>Ano letivo <input id="avAno" type="text" style="width:90px"></label>
+      <button type="button" id="salvarUsoIndividual">Salvar dados da escola</button>
+    </div>
+    <p id="statusAvulso" aria-live="polite"></p>
+    <h4 class="subtitulo-painel">Criar turma</h4>
+    <div class="grade-campos">
+      <label>Nome da turma <input id="avTurma" type="text" placeholder="Ex.: 8º ano B" style="width:170px"></label>
+      <label>Disciplina <input id="avDisciplina" type="text" placeholder="Ex.: Geografia" style="width:170px"></label>
+      <label>Nível <select id="avNivel"><option value="FUNDAMENTAL">Ensino fundamental</option><option value="MEDIO">Ensino médio</option></select></label>
+      <label><input id="avConcluinte" type="checkbox"> Turma concluinte (9º ano ou 3ª série — tem Avaliação Especial)</label>
+      <button type="button" id="criarTurmaAvulsa">Criar turma</button>
+    </div>
+    <h4 class="subtitulo-painel">Colar lista de assinatura na turma aberta</h4>
+    <p style="color:var(--muted)">Uma linha por estudante: <strong>matrícula + nome</strong> (ou só nome), separados por tabulação, vírgula ou ponto e vírgula, com ou sem cabeçalho. A prévia classifica cada linha antes de gravar; recolar a mesma lista não duplica.</p>
+    <textarea id="listaColada" placeholder="2026001&#9;Nome Completo da Estudante&#10;2026002&#9;Outro Nome Completo"></textarea>
+    <div class="grade-campos">
+      <button type="button" id="preverLista" class="secundario">Ver prévia da lista</button>
+      <span id="resumoLista" aria-live="polite"></span>
+    </div>
+    <div id="previaLista"></div>
+    <h4 class="subtitulo-painel">Estudantes da turma aberta (uso individual)</h4>
+    <div id="gestaoEstudantes"></div>
+    <div class="grade-campos">
+      <button type="button" id="excluirSelecionadosAvulso" class="secundario">Excluir selecionados</button>
+      <label><input id="turmaConcluinteAtual" type="checkbox"> Turma aberta é concluinte (Avaliação Especial)</label>
+    </div>
+  </section>
+  </section>
+
+  <section id="tela-configuracoes" class="tela nao-imprimir" aria-label="Configurações">
+    <h2>Configurações</h2>
+    <p class="explica">Regras da rede, pesos dos períodos e logo da escola. Quem usa o padrão SEEC RN não precisa preencher nada aqui — os campos só aparecem atrás de <strong>Editar</strong>.</p>
+    <div class="cartoes-relatorios">
+      <article class="cartao-relatorio">
+        <h3>Regras da rede</h3>
+        <p id="resumoRegras" class="resumo-config">Carregando as regras…</p>
+        <div class="campos"><button type="button" id="editarRegras" class="secundario">Editar regras</button></div>
+      </article>
+      <article class="cartao-relatorio">
+        <h3>Logo da escola</h3>
+        <p id="resumoLogo" class="resumo-config">Carregando o logo…</p>
+        <div class="campos"><button type="button" id="editarLogo" class="secundario">Editar logo</button></div>
+      </article>
+    </div>
+    <section class="subpainel" id="painelRegras" hidden aria-label="Editar regras da rede">
+    <h3>Regras da rede: períodos, médias, pesos e prova especial</h3>
+    <p style="color:var(--muted)">O padrão é a realidade da SEEC RN: 4 bimestres, média 6,0, recuperação (média anual × 2 + prova) ÷ 3 ≥ 5,0, corte 2,5 e Avaliação Especial para concluintes. Outra rede ajusta aqui uma vez — trimestres, média 7,0, pesos 2-3-4 — e tela Ano e relatórios passam a usar a regra escolhida.</p>
+    <div class="grade-campos">
+      <label>Períodos do ano <select id="regraTipoPeriodos">
+        <option value="BIMESTRE">4 bimestres</option>
+        <option value="TRIMESTRE">3 trimestres</option>
+        <option value="SEMESTRE">2 semestres</option>
+      </select></label>
+      <label>Média de aprovação <input id="regraMedia" type="number" min="0" max="10" step="0.1" style="width:80px"></label>
+      <label>Média após recuperação <input id="regraRecMedia" type="number" min="0" max="10" step="0.1" style="width:80px"></label>
+      <label>Peso da média anual na recuperação <input id="regraRecPeso" type="number" min="0" step="0.5" style="width:80px"></label>
+      <label>Corte sem recuperação (vazio = sem corte) <input id="regraCorte" type="number" min="0" max="10" step="0.1" style="width:80px"></label>
+      <label><input id="regraEspecial" type="checkbox"> Avaliação Especial para concluintes</label>
+    </div>
+    <div id="regraPeriodos" class="grade-campos"></div>
+    <div class="grade-campos">
+      <button type="button" id="salvarRegras">Salvar regras</button>
+      <span id="statusRegras" aria-live="polite"></span>
+    </div>
+  </section>
+    <section class="subpainel" id="painelLogo" hidden aria-label="Editar logo da escola">
+    <h3>Logo da escola nos relatórios</h3>
+    <p style="color:var(--muted)">É o logo institucional do cabeçalho de todos os relatórios impressos, em tons de cinza. Se a Base Comum tiver logo, ele vem na leitura; se lá estiver vazio, envie aqui mesmo — fica guardado na planilha do Visto! e reler a base sem logo não apaga o seu.</p>
+    <div class="logo-config">
+      <div class="logo-previa" id="logoPrevia">Sem logo ainda</div>
+      <div>
+        <div class="componentes">
+          <label for="arquivoLogo">Enviar imagem PNG ou JPG</label>
+          <input id="arquivoLogo" type="file" accept="image/png,image/jpeg">
+        </div>
+        <div class="componentes" style="margin-top:10px">
+          <label for="enderecoLogo">ou cole o endereço/link do logo</label>
+          <input id="enderecoLogo" type="text" style="width:min(420px,100%)" placeholder="URL da imagem ou link do arquivo no Drive">
+          <button id="usarEnderecoLogo" type="button" class="secundario">Usar este endereço</button>
+          <button id="removerLogo" type="button" class="secundario">Remover logo</button>
+        </div>
+        <p id="statusLogo" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+    <section class="subpainel nao-imprimir" aria-label="Colaboração com o Escola em Módulos">
+      <h3>Escola em Módulos</h3>
+      <p style="color:var(--muted)">O Visto! faz parte do <strong>Escola em Módulos</strong>, uma iniciativa individual, sem patrocínio nem anunciantes, feita por professores para professores e escolas públicas. Se ele ajuda a sua rotina e você quiser colaborar com a manutenção do projeto, o apoio é voluntário — e nada fica bloqueado para quem não apoia.</p>
+      <p><a href="https://escolaemmodulos.com.br/" target="_blank" rel="noopener noreferrer"><strong>Conhecer o projeto e como apoiar</strong></a></p>
+    </section>
+  </section>
+</main>
+<footer>Regra das atividades: 10 pontos divididos igualmente entre as atividades do período. ++ vale o valor cheio, +- metade, -+ 40% do valor e -- zero. Ponto extra soma depois da média dos componentes, sem passar de 10,0. As notas ficam guardadas na planilha do módulo. <strong>Visto!</strong> — caderneta de avaliação contínua.</footer>
+
+<script>
+"use strict";
+const FATORES = {"++":1, "+-":0.5, "-+":0.4, "--":0};
+const ORDEM_SINAIS = ["", "++", "+-", "-+", "--"];
+
+let dados = null;          // estado vindo da planilha do módulo
+let previa = null;         // prévia da Base Comum aguardando confirmação
+const estado = {
+  tela: "aula",
+  alocacaoId: "",
+  periodoId: "",
+  atividadeAtual: 0,
+  selecionados: [],        // chaves de estudantes (presença/seleção da sessão)
+  jaSorteados: [],
+  ultimoSorteioGrupos: null,  // grupos sorteados na Aula (nomes), reaproveitáveis no mural
+  gruposMural: null,          // {grupos:[[nomes]], baseTexto, tamanho} prontos para imprimir
+  ficha: null              // atividades, componentes e estudantes da ficha aberta
+};
+window.__cadernetaEstado = estado;
+let aberturaFeita = false;  // a tela inicial se decide na primeira carga
+
+const $ = id => document.getElementById(id);
+const esc = valor => String(valor === null || valor === undefined ? "" : valor)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const fmt = valor => Number.isFinite(valor) ? valor.toFixed(2).replace(".",",") : "—";
+const numero = valor => {
+  if(valor === "" || valor === null || valor === undefined) return null;
+  const n = Number(String(valor).replace(",","."));
+  return Number.isFinite(n) ? Math.min(10, Math.max(0,n)) : null;
+};
+const temBackend = () => typeof google !== "undefined" && google.script && google.script.run;
+
+/* Regras da rede (passo 3): padrão SEEC RN; outra rede ajusta em
+   Configurações e tudo — tela Ano e relatórios — passa a usar a regra escolhida. */
+function regras(){
+  const cfg = (dados && dados.config) || {};
+  const num = (v, padrao) => {
+    if(v === undefined || v === null || String(v).trim() === "") return padrao;
+    const n = Number(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : padrao;
+  };
+  return {
+    mediaAprovacao: num(cfg.regras_media_aprovacao, 6),
+    recuperacaoMedia: num(cfg.regras_recuperacao_media, 5),
+    recuperacaoPesoMedia: num(cfg.regras_recuperacao_peso_media, 2),
+    recuperacaoCorte: cfg.regras_recuperacao_corte === "" || cfg.regras_recuperacao_corte === undefined
+      ? (cfg.regras_recuperacao_corte === "" ? null : 2.5)
+      : num(cfg.regras_recuperacao_corte, 2.5),
+    especialAtiva: String(cfg.regras_especial_ativa || "SIM").toUpperCase() !== "NAO",
+    periodosTipo: String(cfg.regras_periodos_tipo || "BIMESTRE").toUpperCase()
+  };
+}
+function pesosPeriodos(){
+  return (dados.periodos || []).map(p => {
+    const peso = Number(String(p.peso === undefined ? 1 : p.peso).replace(",", "."));
+    return Number.isFinite(peso) && peso > 0 ? peso : 1;
+  });
+}
+function turmaConcluinte(){
+  const turma = turmaAtual();
+  return !!turma && String(turma.concluinte || "").toUpperCase() === "SIM";
+}
+function textoRegra(){
+  const r = regras();
+  const pesos = pesosPeriodos();
+  const meta = r.mediaAprovacao * pesos.reduce((a,b) => a+b, 0);
+  const pesosTexto = pesos.some(peso => peso !== 1)
+    ? ` Pesos dos períodos: ${pesos.map(peso => fmt(peso)).join(" · ")}.` : "";
+  const corte = r.recuperacaoCorte === null
+    ? "Sem corte: toda média abaixo da aprovação tem recuperação."
+    : `Média anual abaixo de ${fmt(r.recuperacaoCorte)} é retido sem recuperação.`;
+  const especial = r.especialAtiva && turmaConcluinte()
+    ? " Turma concluinte: quem não fechar na recuperação tem Avaliação Especial (Portaria-SEI nº 356/2019, art. 16), com recálculo só se a nota especial for maior que a do exame final." : "";
+  return `Meta anual: <strong>${fmt(meta)} pontos${pesos.some(peso => peso !== 1) ? " ponderados" : ""}</strong> (média ${fmt(r.mediaAprovacao)}).${pesosTexto} Recuperação: <strong>(média anual × ${fmt(r.recuperacaoPesoMedia)} + prova) ÷ ${fmt(r.recuperacaoPesoMedia + 1)} ≥ ${fmt(r.recuperacaoMedia)}</strong>. ${corte}${especial}`;
+}
+
+/* Ícone aprovado do Visto! (visto de caneta verde terminando em ++),
+   reduzido para 128px e embutido: ~1,5 KB, sem depender de arquivo externo.
+   A mesma imagem vai para o cabeçalho e, em tons de cinza, para o rodapé
+   da ficha impressa. */
+const ICONE_VISTO = "data:image/webp;base64,UklGRvoFAABXRUJQVlA4IO4FAABQHACdASqAAIAAPmEuk0ckIiGhpJjp4IAMCUESBOlM8fScw+Nv9uODt8PMB5z3oy3hPeZf9NgLuoY+nfaPKqPo+GvX93pOE/ej4Zn5z6gH6D86n/j/v/nE+if2I+AP9YPSq9ZH7S+yl+146+wT8+YUZRNXabhacs9LUiGlCI9jZGprYAo0brTZEut7lsvMfOXCi2nFG10OnIuEO5feh+3dXWJg8tZZgnk6mvAodSzcZfxwPaiC9jRF4GhfHX06lyjVfyM7FQ7tB3EnC32Jc08Qvqz9pLRDcc+s1bw3gthCqLJpZCPUFfeSHIgAAP75JGUn581Yij6rPFQM8emT4CTmVEyhqqV2181RzHo5YxydGctGyrMozba8FTacHTiGrqPjZnJmxCJwZNs1wy170u/BWJo8LKUnBrdJMPeXV4KoaNoSAPaKS+nHwgIjIH8fFiJf6ULPyN2LdAxzdctx/ZxuJcdIwRi01WCIDfJz++TnxcLNEWQMoLa/b4WQsRkdjX30fYFa8g82tztRjhJQkcX1Lsb/YLQLnz7+4g4WE257UezidEhjbYv2xle+t9D7kf3TbxuYVeddIUnZC32HYu46/60L1loV4BpnVKq+dStrxxKLBSya23JmdngEIeHc0Hdb0xqmgl3uu4et8/9vAVC97+pdcsqsAWYK4YZ2ayv7C25IQiaCjCQITL9qu0UnpAmdxfo/uSIoMf4fIlqgTc2/4lOIsAvoU5rQ2Z7uSoXmrYPaEH3mxmYhhuhZieVfhiQIkOpPghw8XXC5SbKBN92yfty3SBhLg8BQMb1I3BFmVdf/oeJpzPRfBaKe1BByath5Vi+dfn4NOE0KWkGX4+MQ7GoN+3XC4mv+8c5m18IrEy2N+8CXtkza2s73XwLrWOykkiF2Optg5hi+CpPfMnE2/H4tOvggW6PEW0ZMtv3tTFgROsep5otr5PGrkkrrivBJ+EU03ZGMlVOZclctGG5JVCJPv8YRJy5FtiYXRyGERrvMHSM3Gwt54aun1VyKR9c4gVgYH6NmMkwYLXeD0kOuHZpYovq4E7yriTt4LzSzfsklWuhd7LihzAce5dOxG4jtQbOUd7I4d/UkLE0FH9XJXLXfsaKbYXH/MUulgqJUDYU1pwjwcaMzTyN01Z7qcZVJovKA8ckb2VFaMrKrhUSxYBWRx5W7NDNFu8ZRMj/N7u5Z2N10GNMZi7/Nb5wIxrBcoegRyM09EbOLYChLydVV0dGAu091j+eLyUgRTM5ajNl62A8VWY6prcPKQEDzmE2p+kCzAHkG5pfDTtOjAtXp+P8N9QJfX3JhdHr5PHaZV/4+PYu+LGhGD8kTujdj0WguwDGMMgHMCqg83tqdQ7/osntA8J5p+ixT6BQNMq9BZM6zv82gkb9Cxh0XUkFaLDjGm8fo50MEGOZyZpWlBy4h/CLlgS+0FlclJYzH11flyujl+t+1FarMxBgSpJmqWdjY+tc6bS6d6f+crLhP2qeMEm0Ex2VMHT5XNxkiChF0oeslqQCpTXql3r2GFnJ0py+hevgCJ1iX5B4kTRWSSKTCky+YN8vj+M/MoGJdRtKqxNN80BqHSBfFcC7mW3O/zAMKLsru7haGAPF7xhmyZfba9fgqbNARWzd9Ks34cZKMlh13puOiiDao3eXexsj0QAM6fG4Dvy/hnLJX8+NrJCyc8T7eRvGpg0fuGw2QsdCO6V5DoJa6o3GjM63mGsXkoylVVZdJ9KQcwxsxzK7TI/SHWtsd07aKJw2Ih3paEuDEp+5s6tP6CdF+d4Eyqmey1Gu7/dQnsyD+EhQXpQSKDlSH1D91vxbXT8tO7hTWYrNPbdzoNYPn3+zmLk4qVw3hvjmAcZQ2OhjEgvAqiOlkRFF1D2q5iEqSbDtCyRZjw3gbzwIluz8aPR5mwqzmyyUJKNRFJ/r2uGd5ZeB2P3hdyMzUsRB7Ej8gL9mYwd2JXe0d2nB0sFE3hhN7kGwgQNky2KBnSmjEyh+xOkRWDMm2iawAuVcQCc+2REa3z+/vgAA=";
+$("iconeVisto").src = ICONE_VISTO;
+/* Versão em tons de cinza do mesmo ícone, para a ficha impressa sair em
+   preto e branco mesmo onde o filtro CSS não é aplicado. */
+const ICONE_VISTO_PB = "data:image/webp;base64,UklGRvQBAABXRUJQVlA4IOgBAABwCwCdASpAAEAAPmEukkckIqGhIgzIgAwJaQARGTH6rH0EqYJ4vvnL/ke4N+rfVH/YonY/Tv7/b/VV5KWTYP0bAZnw7PUbWVKhie6eseNL2lViTkSlMHVs5Q603CXKCz/gKsAAAP7/AKpxWuKA3aCB2Hfq+jhmabV+aUKItl7rTHC9v47U8NE2w/R9jgwW41U8RJ+JZ1Wcu67mztMDvL40p8QcoNz3Ia9v9jZ9a+brIXrc7VSwzgJ8LRUAAJ4DS5tJsM96Vh06K/8lX8v/MXq/54iAoa79Q1/lK10TzPv4vayeWrUSL+mTCpOA2XhesV/sYRGwYWMhle7r56QvOIozfxJ01yobII3IRNA+7tXG/Bc3Gxhkf6GRB0/GSwo7EMQjhrliUk8hkrBdEvwVXqBpDMffa15PIB4SvYn7k62llYe1D2PSnvqmInWxywYVnKw8I3Et4EqKp+wQZKte9WlJxLlRdV6rcvrczecH7OgB/syBqTvSxWb8IyNas94U/A2VqI3kxgCDf/w9AWS34eEf6x0VneLWgR7Xi17jK6PipmcjXxAVXUWwBLct7s5yCxGCgEFY2dSARdAngbasGo3aXY683AO7Z33qCZjtg497AIzHlzuBzRUsw1bL6vKN0meet/4C7AAAAA==";
+
+function alocacaoAtual(){
+  return (dados.alocacoes || []).find(a => String(a.id_alocacao_base) === estado.alocacaoId) || null;
+}
+function periodoAtual(){
+  return (dados.periodos || []).find(p => String(p.id_periodo) === estado.periodoId) || null;
+}
+function turmaAtual(){
+  const alocacao = alocacaoAtual();
+  if(!alocacao) return null;
+  return (dados.turmas || []).find(t => String(t.id_turma_base) === String(alocacao.id_turma_base)) || null;
+}
+
+/* ---------- montagem da ficha a partir da planilha ---------- */
+
+function componentesPadrao(alocacao, periodo){
+  const turma = turmaAtual();
+  const alocacaoNivel = alocacaoAtual();
+  const medio = (turma && String(turma.etapa).toUpperCase() === "MEDIO")
+    || (alocacaoNivel && String(alocacaoNivel.nivel || "").toUpperCase() === "MEDIO");
+  const base = estado.alocacaoId + "|" + estado.periodoId + "|";
+  return [
+    {id:base+"atvs", nome:"ATVS", tipo:"atvs", ativo:true, fixo:true, ordem:1},
+    {id:base+"trabalhos", nome:"Trabalhos", tipo:"nota", ativo:true, ordem:2},
+    {id:base+"avaliacao", nome:"Avaliação final", tipo:"nota", ativo:true, ordem:3},
+    {id:base+"simulado", nome:"Simulado + Redação", tipo:"composto", ativo:!!medio, ordem:4}
+  ];
+}
+
+function montarFicha(){
+  const alocacao = alocacaoAtual();
+  if(!alocacao || !periodoAtual()){ estado.ficha = null; return; }
+
+  let atividades = (dados.atividades || [])
+    .filter(a => String(a.id_alocacao_base) === estado.alocacaoId
+      && String(a.id_periodo) === estado.periodoId
+      && String(a.status || "ATIVA").toUpperCase() !== "REMOVIDA")
+    .sort((x,y) => (Number(x.ordem)||0) - (Number(y.ordem)||0))
+    .map(a => ({id:String(a.id_atividade), rotulo:String(a.rotulo || "Atividade"),
+      ordem:Number(a.ordem)||0, status:"ATIVA", criadoEm:String(a.criado_em || "")}));
+  if(!atividades.length){
+    atividades = [1,2,3,4].map(n => ({
+      id: estado.alocacaoId + "|" + estado.periodoId + "|atv" + n,
+      rotulo: "Atividade " + n, ordem: n, status: "ATIVA", criadoEm: ""
+    }));
+  }
+
+  let componentes = (dados.componentes || [])
+    .filter(c => String(c.id_alocacao_base) === estado.alocacaoId
+      && String(c.id_periodo) === estado.periodoId)
+    .sort((x,y) => (Number(x.ordem)||0) - (Number(y.ordem)||0))
+    .map(c => ({id:String(c.id_componente), nome:String(c.nome), tipo:String(c.tipo),
+      ativo:String(c.ativo).toUpperCase() === "SIM", fixo:String(c.tipo) === "atvs",
+      ordem:Number(c.ordem)||0}));
+  if(!componentes.length) componentes = componentesPadrao();
+
+  const sinaisPorEstudante = {};
+  (dados.sinais || []).forEach(s => {
+    const chave = String(s.chave_estudante);
+    (sinaisPorEstudante[chave] = sinaisPorEstudante[chave] || {})[String(s.id_atividade)] = String(s.sinal);
+  });
+  const notasPorEstudante = {};
+  (dados.notas || []).forEach(n => {
+    const chave = String(n.chave_estudante);
+    (notasPorEstudante[chave] = notasPorEstudante[chave] || {})[String(n.id_componente) + "|" + String(n.campo)] = n.valor;
+  });
+  const extrasPorEstudante = {};
+  (dados.extras || [])
+    .filter(e => String(e.id_alocacao_base) === estado.alocacaoId && String(e.id_periodo) === estado.periodoId)
+    .forEach(e => { extrasPorEstudante[String(e.chave_estudante)] = e; });
+  const fechamentoPorEstudante = {};
+  (dados.fechamento || [])
+    .filter(f => String(f.id_alocacao_base) === estado.alocacaoId)
+    .forEach(f => {
+      const chave = String(f.chave_estudante);
+      (fechamentoPorEstudante[chave] = fechamentoPorEstudante[chave] || {})[String(f.id_periodo)] = f;
+    });
+
+  const estudantes = (dados.estudantes || [])
+    .filter(e => String(e.id_turma_base) === String(alocacao.id_turma_base)
+      && ["CURSANDO",""].includes(String(e.situacao || "").toUpperCase())
+      && String(e.status || "ATIVO").toUpperCase() !== "INATIVO")
+    .sort((x,y) => String(x.nome_completo).localeCompare(String(y.nome_completo), "pt-BR"))
+    .map(e => {
+      const chave = String(e.chave_estudante);
+      const notas = {}, composto = {simulado:"", redacao:""};
+      componentes.forEach(c => {
+        if(c.tipo === "nota") notas[c.id] = (notasPorEstudante[chave] || {})[c.id + "|nota"] ?? "";
+        if(c.tipo === "composto"){
+          composto.simulado = (notasPorEstudante[chave] || {})[c.id + "|simulado"] ?? "";
+          composto.redacao = (notasPorEstudante[chave] || {})[c.id + "|redacao"] ?? "";
+        }
+      });
+      const extra = extrasPorEstudante[chave] || {};
+      const mediasManuais = {};
+      let prova = "", provaEspecial = "";
+      Object.keys(fechamentoPorEstudante[chave] || {}).forEach(pid => {
+        const linha = fechamentoPorEstudante[chave][pid];
+        if(String(linha.origem_media).toUpperCase() === "MANUAL") mediasManuais[pid] = linha.media_bimestre;
+        if(linha.prova_recuperacao !== "" && linha.prova_recuperacao !== null
+           && linha.prova_recuperacao !== undefined) prova = linha.prova_recuperacao;
+        if(linha.prova_especial !== "" && linha.prova_especial !== null
+           && linha.prova_especial !== undefined) provaEspecial = linha.prova_especial;
+      });
+      return {
+        chave, nome:String(e.nome_completo), matricula:String(e.numero_matricula || ""),
+        sinais: sinaisPorEstudante[chave] || {}, notas, composto,
+        extra: extra.valor ?? 0, motivoExtra: String(extra.motivo || ""),
+        mediasManuais, recuperacao: prova, especial: provaEspecial
+      };
+    });
+
+  estado.ficha = {atividades, componentes, estudantes, atividadesRemovidas: []};
+  estado.selecionados = [];
+  estado.jaSorteados = [];
+  estado.ultimoSorteioGrupos = null;
+  estado.gruposMural = null;
+  estado.atividadeAtual = 0;
+}
+
+/* ---------- regras (as mesmas do protótipo aprovado) ---------- */
+
+function notaATVS(estudante){
+  const atividades = estado.ficha.atividades;
+  if(!atividades.length) return null;
+  const valor = 10 / atividades.length;
+  return atividades.reduce((soma,a) => soma + valor * (FATORES[estudante.sinais[a.id]] || 0), 0);
+}
+function notaComponente(estudante, componente){
+  if(componente.tipo === "atvs") return notaATVS(estudante);
+  if(componente.tipo === "composto"){
+    const a = numero(estudante.composto.simulado);
+    const b = numero(estudante.composto.redacao);
+    if(a === null && b === null) return null;
+    if(a === null) return b;
+    if(b === null) return a;
+    return (a+b)/2;
+  }
+  return numero(estudante.notas[componente.id]);
+}
+function mediaBimestre(estudante){
+  const notas = estado.ficha.componentes.filter(c => c.ativo)
+    .map(c => notaComponente(estudante,c)).filter(n => n !== null);
+  if(!notas.length) return null;
+  const media = notas.reduce((a,b) => a+b,0) / notas.length;
+  return Math.min(10, media + (numero(estudante.extra) || 0));
+}
+
+/* ---------- salvamento na planilha do módulo ---------- */
+
+let temporizadorSalvar = null;
+let salvamentoPendente = false;  // há lançamento ainda não confirmado na planilha
+let salvandoAgora = false;       // um envio está a caminho
+let reenviarAoTerminar = false;  // chegou lançamento novo durante o envio
+
+function atualizarBotaoSalvar(){
+  const botao = $("salvarAgora");
+  botao.disabled = !estado.ficha || salvandoAgora;
+  botao.textContent = salvandoAgora ? "Salvando…" : "Salvar agora";
+  $("visualizarFicha").disabled = !estado.ficha;
+}
+function salvar(){
+  if(!estado.ficha) return;
+  if(!temBackend()){
+    $("statusSalvar").textContent = "Prévia sem planilha: nada foi guardado.";
+    return;
+  }
+  salvamentoPendente = true;
+  $("salvarAgora").classList.remove("erro");
+  $("statusSalvar").textContent = "Salvando…";
+  clearTimeout(temporizadorSalvar);
+  temporizadorSalvar = setTimeout(enviarFicha, 700);
+  atualizarBotaoSalvar();
+}
+/* Botão "Salvar agora": força o envio imediato do que estiver pendente.
+   Se um envio já estiver a caminho, agenda um único reenvio ao terminar —
+   nunca dois envios ao mesmo tempo, nunca gravação duplicada. */
+function salvarAgora(){
+  if(!estado.ficha) return;
+  if(!temBackend()){
+    $("statusSalvar").textContent = "Prévia sem planilha: nada foi guardado.";
+    return;
+  }
+  clearTimeout(temporizadorSalvar);
+  salvamentoPendente = true;
+  $("salvarAgora").classList.remove("erro");
+  $("statusSalvar").textContent = "Salvando…";
+  if(salvandoAgora){ reenviarAoTerminar = true; return; }
+  enviarFicha();
+}
+function enviarFicha(){
+  if(!estado.ficha || salvandoAgora) return;
+  salvandoAgora = true;
+  salvamentoPendente = false;  // este envio leva tudo o que havia até aqui
+  clearTimeout(temporizadorSalvar);
+  temporizadorSalvar = null;
+  atualizarBotaoSalvar();
+  const ficha = estado.ficha;
+  const removidasEnviadas = ficha.atividadesRemovidas.slice();
+  const sinais = [], notas = [], extras = [], fechamento = [];
+  ficha.estudantes.forEach(estudante => {
+    ficha.atividades.forEach(a => sinais.push({
+      chaveEstudante: estudante.chave, idAtividade: a.id, sinal: estudante.sinais[a.id] || ""
+    }));
+    ficha.componentes.forEach(c => {
+      if(c.tipo === "nota") notas.push({chaveEstudante: estudante.chave, idComponente: c.id,
+        campo: "nota", valor: estudante.notas[c.id] ?? ""});
+      if(c.tipo === "composto"){
+        notas.push({chaveEstudante: estudante.chave, idComponente: c.id,
+          campo: "simulado", valor: estudante.composto.simulado});
+        notas.push({chaveEstudante: estudante.chave, idComponente: c.id,
+          campo: "redacao", valor: estudante.composto.redacao});
+      }
+    });
+    extras.push({chaveEstudante: estudante.chave, valor: numero(estudante.extra) || 0,
+      motivo: estudante.motivoExtra});
+    (dados.periodos || []).forEach(p => {
+      const pid = String(p.id_periodo);
+      const atual = pid === estado.periodoId;
+      fechamento.push({
+        chaveEstudante: estudante.chave, idPeriodo: pid,
+        media: atual ? (mediaBimestre(estudante) ?? "") : (estudante.mediasManuais[pid] ?? ""),
+        origem: atual ? "CALCULADA" : "MANUAL",
+        prova: atual ? estudante.recuperacao : "", provaEspecial: atual ? (estudante.especial || "") : ""
+      });
+    });
+  });
+  google.script.run
+    .withSuccessHandler(resultado => {
+      salvandoAgora = false;
+      // Só limpa as removidas que este envio levou; as novas ficam para o próximo.
+      ficha.atividadesRemovidas = ficha.atividadesRemovidas
+        .filter(id => !removidasEnviadas.includes(id));
+      if(reenviarAoTerminar || salvamentoPendente){
+        // Chegou lançamento novo durante o envio: um único reenvio com tudo.
+        reenviarAoTerminar = false;
+        enviarFicha();
+        return;
+      }
+      $("statusSalvar").textContent = "Salvo na planilha às " + String(resultado.salvo_em).slice(11,16) + ".";
+      atualizarBotaoSalvar();
+    })
+    .withFailureHandler(erro => {
+      salvandoAgora = false;
+      reenviarAoTerminar = false;
+      salvamentoPendente = true;
+      $("salvarAgora").classList.add("erro");
+      $("salvarAgora").textContent = "Tentar salvar de novo";
+      $("statusSalvar").textContent = "Não consegui salvar: " + erro.message + " Toque em “Tentar salvar de novo”.";
+      atualizarBotaoSalvar();
+      $("salvarAgora").textContent = "Tentar salvar de novo";
+    })
+    .salvarFicha({
+      idAlocacao: estado.alocacaoId, idPeriodo: estado.periodoId,
+      atividades: ficha.atividades, atividadesRemovidas: removidasEnviadas,
+      componentes: ficha.componentes, sinais, notas, extras, fechamento
+    });
+}
+
+/* ---------- desenho das telas ---------- */
+
+function selecionadosValidos(){
+  if(!estado.ficha) return [];
+  const chaves = new Set(estado.ficha.estudantes.map(e => e.chave));
+  estado.selecionados = [...new Set(estado.selecionados)].filter(c => chaves.has(c));
+  return estado.selecionados;
+}
+function classeSinal(sinal){ return sinal==="++"?"pp":sinal==="+-"?"pm":sinal==="-+"?"mp":sinal==="--"?"mm":""; }
+
+function ligarSelecao(escopo){
+  escopo.querySelectorAll("[data-selecionar]").forEach(el => el.addEventListener("change", () => {
+    const chave = el.dataset.selecionar;
+    estado.selecionados = el.checked
+      ? [...new Set([...selecionadosValidos(), chave])]
+      : selecionadosValidos().filter(x => x !== chave);
+    desenhar();
+  }));
+  const cabecalho = escopo.querySelector("[data-selecionar-todos]");
+  if(cabecalho){
+    cabecalho.checked = estado.ficha.estudantes.length > 0
+      && selecionadosValidos().length === estado.ficha.estudantes.length;
+    cabecalho.indeterminate = selecionadosValidos().length > 0 && !cabecalho.checked;
+    cabecalho.addEventListener("change", () => {
+      estado.selecionados = cabecalho.checked ? estado.ficha.estudantes.map(e => e.chave) : [];
+      desenhar();
+    });
+  }
+}
+function ligarSinais(escopo){
+  escopo.querySelectorAll("[data-sinal]").forEach(el => el.addEventListener("click", () => {
+    const [chave, idAtividade] = el.dataset.sinal.split("§");
+    const estudante = estado.ficha.estudantes.find(e => e.chave === chave);
+    const atual = estudante.sinais[idAtividade] || "";
+    estudante.sinais[idAtividade] = ORDEM_SINAIS[(ORDEM_SINAIS.indexOf(atual)+1) % ORDEM_SINAIS.length];
+    desenhar(); salvar();
+  }));
+}
+
+function desenharComponentes(){
+  $("listaComponentes").innerHTML = estado.ficha.componentes.map((c,i) => `
+    <span class="componente">
+      <label><input type="checkbox" data-componente="${i}" ${c.ativo?"checked":""} ${c.fixo?"disabled":""}> ${esc(c.nome)}</label>
+    </span>`).join("");
+  document.querySelectorAll("[data-componente]").forEach(el => {
+    el.addEventListener("change", () => {
+      estado.ficha.componentes[Number(el.dataset.componente)].ativo = el.checked;
+      desenhar(); salvar();
+    });
+  });
+}
+function desenharMassa(){
+  const total = selecionadosValidos().length;
+  $("contagemSelecao").textContent = total === estado.ficha.estudantes.length && total > 0
+    ? `Turma inteira selecionada (${total})`
+    : `${total} selecionado${total===1?"":"s"}`;
+  const destinoAtual = $("destinoMassa").value;
+  const opcoes = estado.ficha.componentes
+    .filter(c => c.ativo && c.tipo === "nota")
+    .map(c => `<option value="componente:${esc(c.id)}">Nota em ${esc(c.nome)}</option>`)
+    .join("");
+  $("destinoMassa").innerHTML = `<option value="extra">Ponto extra</option>${opcoes}`;
+  if([...$("destinoMassa").options].some(o => o.value === destinoAtual)) $("destinoMassa").value = destinoAtual;
+}
+
+function desenharAula(){
+  const atividades = estado.ficha.atividades;
+  estado.atividadeAtual = Math.min(atividades.length-1, Math.max(0, estado.atividadeAtual));
+  $("atividadeAtual").innerHTML = atividades.map((a,i) =>
+    `<option value="${i}">${esc(a.rotulo)}</option>`).join("");
+  $("atividadeAtual").value = String(estado.atividadeAtual);
+  const presentes = selecionadosValidos().length;
+  $("contagemPresentes").textContent = `${presentes} presente${presentes===1?"":"s"}`;
+  const atividade = atividades[estado.atividadeAtual];
+  $("listaAula").innerHTML = estado.ficha.estudantes.map((estudante,i) => {
+    const marcado = selecionadosValidos().includes(estudante.chave);
+    const sinal = atividade ? (estudante.sinais[atividade.id] || "") : "";
+    return `<div class="linha-aula ${marcado?"selecionado":""}">
+      <input type="checkbox" data-selecionar="${esc(estudante.chave)}" ${marcado?"checked":""} aria-label="Presente: ${esc(estudante.nome)}">
+      <span>${String(i+1).padStart(2,"0")}</span>
+      <span class="nome-aula">${esc(estudante.nome)}${estudante.matricula?`<span class="mini">matrícula ${esc(estudante.matricula)}</span>`:""}</span>
+      <button type="button" class="sinal ${classeSinal(sinal)}" data-sinal="${esc(estudante.chave)}§${atividade?esc(atividade.id):""}" aria-label="Sinal de ${esc(estudante.nome)}">${sinal || "·"}</button>
+    </div>`;
+  }).join("");
+  ligarSelecao($("listaAula")); ligarSinais($("listaAula"));
+}
+
+function desenharAtividades(){
+  const atividades = estado.ficha.atividades;
+  const valor = atividades.length ? 10/atividades.length : 0;
+  let html = `<thead><tr><th>Nº</th><th class="nome">Nome completo</th>`;
+  atividades.forEach((atividade,i) => {
+    html += `<th><input class="rotulo-atividade" data-atividade="${i}" value="${esc(atividade.rotulo)}" aria-label="Identificação da atividade ${i+1}">
+      <span class="mini">++ ${fmt(valor)} · +- ${fmt(valor/2)} · -+ ${fmt(valor*0.4)}</span>
+      <button type="button" class="secundario nao-imprimir" data-todos="${i}">todos ++</button></th>`;
+  });
+  html += `<th>ATVS</th></tr></thead><tbody>`;
+  estado.ficha.estudantes.forEach((estudante,i) => {
+    html += `<tr><td>${String(i+1).padStart(2,"0")}</td><td class="nome">${esc(estudante.nome)}</td>`;
+    atividades.forEach(a => {
+      const sinal = estudante.sinais[a.id] || "";
+      html += `<td><button type="button" class="sinal ${classeSinal(sinal)}" data-sinal="${esc(estudante.chave)}§${esc(a.id)}">${sinal || "·"}</button></td>`;
+    });
+    html += `<td><strong>${fmt(notaATVS(estudante))}</strong></td></tr>`;
+  });
+  $("fichaAtividades").innerHTML = html + "</tbody>";
+  $("fichaAtividades").querySelectorAll("[data-atividade]").forEach(el => el.addEventListener("change", () => {
+    estado.ficha.atividades[Number(el.dataset.atividade)].rotulo = el.value.trim() || "Atividade";
+    desenhar(); salvar();
+  }));
+  $("fichaAtividades").querySelectorAll("[data-todos]").forEach(el => el.addEventListener("click", () => {
+    const atividade = estado.ficha.atividades[Number(el.dataset.todos)];
+    estado.ficha.estudantes.forEach(e => e.sinais[atividade.id] = "++");
+    desenhar(); salvar();
+  }));
+  ligarSinais($("fichaAtividades"));
+}
+
+function desenharNotas(){
+  const ativos = estado.ficha.componentes.filter(c => c.ativo);
+  let html = `<thead><tr>
+    <th><input type="checkbox" data-selecionar-todos aria-label="Selecionar todos os estudantes"></th>
+    <th>Nº</th><th class="nome">Nome completo</th>`;
+  ativos.forEach(c => { html += `<th>${esc(c.nome)}${c.tipo==="composto"?'<span class="mini">média dos dois</span>':''}</th>`; });
+  html += `<th>Extra</th><th>Motivo do extra</th><th>MÉDIA</th></tr></thead><tbody>`;
+  estado.ficha.estudantes.forEach((estudante,i) => {
+    const media = mediaBimestre(estudante);
+    const marcado = selecionadosValidos().includes(estudante.chave);
+    html += `<tr class="${marcado?"selecionado":""}">
+      <td><input type="checkbox" data-selecionar="${esc(estudante.chave)}" ${marcado?"checked":""} aria-label="Selecionar ${esc(estudante.nome)}"></td>
+      <td>${String(i+1).padStart(2,"0")}</td><td class="nome">${esc(estudante.nome)}</td>`;
+    ativos.forEach(c => {
+      if(c.tipo === "atvs"){
+        html += `<td><strong>${fmt(notaATVS(estudante))}</strong></td>`;
+      }else if(c.tipo === "composto"){
+        html += `<td>
+          <label class="mini">Simulado</label><input type="number" min="0" max="10" step="0.1" data-composto="${esc(estudante.chave)}§simulado" value="${esc(estudante.composto.simulado)}">
+          <label class="mini">Redação</label><input type="number" min="0" max="10" step="0.1" data-composto="${esc(estudante.chave)}§redacao" value="${esc(estudante.composto.redacao)}">
+          <span class="mini">componente <strong>${fmt(notaComponente(estudante,c))}</strong></span></td>`;
+      }else{
+        html += `<td><input type="number" min="0" max="10" step="0.1" data-nota="${esc(estudante.chave)}§${esc(c.id)}" value="${esc(estudante.notas[c.id] ?? "")}"></td>`;
+      }
+    });
+    html += `<td><input type="number" min="0" max="2" step="0.1" data-extra="${esc(estudante.chave)}" value="${esc(estudante.extra)}"></td>
+      <td><input type="text" class="extra-motivo" data-motivo="${esc(estudante.chave)}" value="${esc(estudante.motivoExtra)}" placeholder="Motivo do extra"></td>
+      <td class="media ${media !== null && media < 6 ? "abaixo":""}">${fmt(media)}</td></tr>`;
+  });
+  $("fichaNotas").innerHTML = html + "</tbody>";
+  ligarSelecao($("fichaNotas"));
+  const porChave = chave => estado.ficha.estudantes.find(e => e.chave === chave);
+  $("fichaNotas").querySelectorAll("[data-nota]").forEach(el => el.addEventListener("change", () => {
+    const [chave,id] = el.dataset.nota.split("§");
+    porChave(chave).notas[id] = el.value;
+    desenhar(); salvar();
+  }));
+  $("fichaNotas").querySelectorAll("[data-composto]").forEach(el => el.addEventListener("change", () => {
+    const [chave,campo] = el.dataset.composto.split("§");
+    porChave(chave).composto[campo] = el.value;
+    desenhar(); salvar();
+  }));
+  $("fichaNotas").querySelectorAll("[data-extra]").forEach(el => el.addEventListener("change", () => {
+    porChave(el.dataset.extra).extra = el.value;
+    desenhar(); salvar();
+  }));
+  $("fichaNotas").querySelectorAll("[data-motivo]").forEach(el => el.addEventListener("change", () => {
+    porChave(el.dataset.motivo).motivoExtra = el.value;
+    salvar();
+  }));
+}
+
+function desenharAnual(){
+  const periodos = dados.periodos || [];
+  const r = regras();
+  const pesos = pesosPeriodos();
+  const meta = r.mediaAprovacao * pesos.reduce((a,b) => a+b, 0);
+  const comEspecial = r.especialAtiva && turmaConcluinte();
+  $("explicaAno").innerHTML = textoRegra() +
+    " O período da ficha entra automaticamente, sem contar duas vezes.";
+  const rotulos = periodos.map((p,j) =>
+    `<th>${esc(p.nome_periodo)}${pesos[j] !== 1 ? `<span class="mini">peso ${fmt(pesos[j])}</span>` : ""}${String(p.id_periodo)===estado.periodoId?'<span class="mini">da ficha</span>':''}</th>`).join("");
+  let html = `<thead><tr><th class="nome">Estudante</th>${rotulos}<th>Total / ${fmt(meta)}</th><th>Média anual</th><th>Situação</th><th>Precisa nos períodos que faltam</th><th>Precisa na recuperação</th><th>Prova de recuperação</th>${comEspecial ? "<th>Prova especial</th>" : ""}<th>Resultado final</th></tr></thead><tbody>`;
+  estado.ficha.estudantes.forEach(estudante => {
+    const resumo = resumoAnual(estudante);
+    const classe = resumo.chave.startsWith("aprovado") ? "ok"
+      : resumo.chave === "retido" ? "rep" : "rec";
+    let resultado = "—";
+    if(resumo.chave === "aprovado-direto") resultado = "Aprovado";
+    else if(resumo.chave === "aprovado-recuperacao")
+      resultado = `${fmt(resumo.finalRecuperacao)} · Aprovado com recuperação`;
+    else if(resumo.chave === "aprovado-especial")
+      resultado = `${fmt(resumo.finalEspecial)} · Aprovado na Avaliação Especial`;
+    else if(resumo.chave === "especial")
+      resultado = `Precisa de ${fmt(resumo.precisaEspecial)} na prova especial`;
+    else if(resumo.chave === "retido")
+      resultado = resumo.finalEspecial !== null
+        ? `${fmt(resumo.finalEspecial)} · Retido por nota`
+        : resumo.finalRecuperacao !== null
+          ? `${fmt(resumo.finalRecuperacao)} · Retido por nota` : "Retido por nota";
+    const precisaProximo = resumo.precisaProximo === null ? "—"
+      : resumo.precisaProximo > 10
+        ? `impossível (precisaria de ${fmt(resumo.precisaProximo)})`
+        : `média ${fmt(Math.max(0, resumo.precisaProximo))}`;
+    const celulas = periodos.map((p,j) => {
+      const pid = String(p.id_periodo);
+      return pid === estado.periodoId
+        ? `<td><strong>${resumo.medias[j] === null ? "—" : fmt(resumo.medias[j])}</strong></td>`
+        : `<td><input type="number" min="0" max="10" step="0.1" data-bimestre="${esc(estudante.chave)}§${esc(pid)}" value="${esc(estudante.mediasManuais[pid] ?? "")}"></td>`;
+    }).join("");
+    const podeRecuperacao = resumo.completa && resumo.mediaAnual < r.mediaAprovacao
+      && (r.recuperacaoCorte === null || resumo.mediaAnual >= r.recuperacaoCorte);
+    html += `<tr><td class="nome">${esc(estudante.nome)}</td>${celulas}
+      <td><strong>${fmt(resumo.total)}</strong></td>
+      <td><strong>${resumo.mediaAnual === null ? "—" : fmt(resumo.mediaAnual)}</strong></td>
+      <td class="status ${classe}">${esc(resumo.situacao)}</td>
+      <td>${precisaProximo}</td>
+      <td>${resumo.precisa===null?"—":fmt(resumo.precisa)}</td>
+      <td><input type="number" min="0" max="10" step="0.1" data-recuperacao="${esc(estudante.chave)}" value="${esc(estudante.recuperacao)}" ${podeRecuperacao?"":"disabled"}></td>
+      ${comEspecial ? `<td><input type="number" min="0" max="10" step="0.1" data-especial="${esc(estudante.chave)}" value="${esc(estudante.especial || "")}" ${resumo.chave === "especial" || resumo.chave === "aprovado-especial" || (resumo.chave === "retido" && resumo.finalEspecial !== null) ? "" : "disabled"}></td>` : ""}
+      <td class="status">${resultado}</td></tr>`;
+  });
+  $("anual").innerHTML = html + "</tbody>";
+  document.querySelectorAll("[data-bimestre]").forEach(el => el.addEventListener("change", () => {
+    const [chave,pid] = el.dataset.bimestre.split("§");
+    estado.ficha.estudantes.find(e => e.chave === chave).mediasManuais[pid] = el.value;
+    desenhar(); salvar();
+  }));
+  document.querySelectorAll("[data-recuperacao]").forEach(el => el.addEventListener("change", () => {
+    estado.ficha.estudantes.find(e => e.chave === el.dataset.recuperacao).recuperacao = el.value;
+    desenhar(); salvar();
+  }));
+  document.querySelectorAll("[data-especial]").forEach(el => el.addEventListener("change", () => {
+    estado.ficha.estudantes.find(e => e.chave === el.dataset.especial).especial = el.value;
+    desenhar(); salvar();
+  }));
+}
+
+function desenhar(){
+  if(!dados) return;
+  const alocacao = alocacaoAtual(), periodo = periodoAtual();
+  const escola = dados.config.nome_escola || "Escola ainda não informada";
+  $("cabecalho").textContent = alocacao && periodo
+    ? `${escola} · ${alocacao.nome_disciplina} · ${alocacao.nome_turma} · ${periodo.nome_periodo}`
+    : `${escola} · leia da Base Comum ou crie uma turma no uso individual`;
+  $("cabecalhoTurma").textContent = alocacao && periodo
+    ? `${alocacao.nome_disciplina} · ${alocacao.nome_turma} · ${periodo.nome_periodo}` : "—";
+  $("semTurma").hidden = !!estado.ficha;
+  atualizarBotaoSalvar();
+  document.querySelectorAll("[data-tela]").forEach(el =>
+    el.classList.toggle("ativo", el.dataset.tela === estado.tela));
+  ["aula","atividades","notas","ano","relatorios","turmas","configuracoes"].forEach(tela =>
+    $("tela-"+tela).classList.toggle("ativa", tela === estado.tela));
+  desenharLogoConfig();
+  desenharPaineisPasso3();
+  if(!estado.ficha){
+    $("listaAula").innerHTML = "";
+    $("fichaAtividades").innerHTML = "";
+    $("fichaNotas").innerHTML = "";
+    $("anual").innerHTML = "";
+    desenharRelatorios();
+    return;
+  }
+  desenharComponentes(); desenharMassa(); desenharAula();
+  desenharAtividades(); desenharNotas(); desenharAnual(); desenharRelatorios();
+}
+
+function desenharSeletores(){
+  $("alocacao").innerHTML = (dados.alocacoes || []).map(a =>
+    `<option value="${esc(a.id_alocacao_base)}">${esc(a.nome_turma)} · ${esc(a.nome_disciplina)}</option>`).join("");
+  $("alocacao").value = estado.alocacaoId;
+  $("periodo").innerHTML = (dados.periodos || []).map(p =>
+    `<option value="${esc(p.id_periodo)}">${esc(p.nome_periodo)}</option>`).join("");
+  $("periodo").value = estado.periodoId;
+  $("enderecoBase").value = dados.config.id_base_comum || $("enderecoBase").value;
+}
+
+function aplicarEstado(novoDados){
+  dados = novoDados;
+  if(!(dados.alocacoes || []).some(a => String(a.id_alocacao_base) === estado.alocacaoId))
+    estado.alocacaoId = dados.alocacoes && dados.alocacoes.length
+      ? String(dados.alocacoes[0].id_alocacao_base) : "";
+  if(!(dados.periodos || []).some(p => String(p.id_periodo) === estado.periodoId))
+    estado.periodoId = dados.periodos && dados.periodos.length
+      ? String(dados.periodos[dados.periodos.length-1].id_periodo) : "";
+  montarFicha();
+  desenharSeletores();
+  if(!aberturaFeita){
+    /* primeira abertura: sem turma, cai nas portas em Turmas;
+       com turma configurada, abre direto na Aula */
+    aberturaFeita = true;
+    estado.tela = estado.ficha ? "aula" : "turmas";
+  }
+  desenhar();
+}
+
+/* ---------- prévia e importação da Base Comum ---------- */
+
+function desenharPrevia(){
+  if(!previa){ $("previaBase").innerHTML = ""; return; }
+  const itens = previa.alocacoes.map((a,i) => `
+    <label class="previa-item">
+      <input type="checkbox" data-previa="${i}" ${a.selecionada_atual ? "checked" : ""}>
+      <span><strong>${esc(a.nome_turma)} · ${esc(a.nome_disciplina)}</strong>
+        <span class="detalhe">professor(a): ${esc(a.nome_professor)} · ${esc(a.aulas_semanais || "?")} aulas/semana ·
+        ${a.estudantes_cursando} estudante(s) cursando na turma${a.ja_importada ? " · já importada antes" : ""}</span></span>
+    </label>`).join("");
+  const atual = previa.timbre_atual || {};
+  const linhaTimbre = (rotulo, valorBase, valorAtual) => {
+    if(!valorBase && !valorAtual) return "";
+    const igual = valorBase && valorBase === valorAtual;
+    return `<span class="detalhe">${rotulo}: <strong>${esc(valorBase || "(vazio na base)")}</strong>${
+      igual ? " · já é o que está aqui"
+      : valorAtual ? ` · aqui está “${esc(valorAtual)}”` : " · novo"}</span>`;
+  };
+  const logoDetalhe = !previa.logo_compativel
+    ? `<span class="detalhe">Logo: <strong>não será importado</strong> — ${esc(previa.logo_aviso)}</span>`
+    : previa.logo
+      ? `<span class="detalhe">Logo: <strong>vem da base</strong>${atual.tem_logo ? " (substitui o atual)" : " (novo)"}${previa.logo_aviso ? " · " + esc(previa.logo_aviso) : ""}</span>`
+      : `<span class="detalhe">Logo: <strong>base sem logo</strong>${atual.tem_logo ? " · o logo atual fica como está" : " · a ficha sai só com o nome da escola"}</span>`;
+  $("previaBase").innerHTML = `
+    <div class="aviso" style="margin-top:12px">
+      <strong>${esc(previa.escola || "Escola sem nome na base")}</strong>
+      ${previa.municipio ? " · " + esc(previa.municipio) + (previa.uf ? "/" + esc(previa.uf) : "") : ""}
+      · ano letivo ${esc(previa.ano_letivo || "?")} ·
+      ${previa.periodos_da_base
+        ? "períodos vindos da base: " + previa.periodos.map(p => esc(p.nome_periodo)).join(", ")
+        : "a base ainda não tem períodos cadastrados, então o Visto! usará os 4 bimestres padrão"}
+    </div>
+    <label class="previa-item">
+      <input type="checkbox" id="previaConfig" checked>
+      <span><strong>Trazer o timbre da escola e o ano letivo</strong>
+      ${linhaTimbre("Escola", previa.escola, atual.escola)}
+      ${linhaTimbre("Subtítulo", previa.subtitulo, atual.subtitulo)}
+      ${linhaTimbre("Endereço", previa.endereco, atual.endereco)}
+      ${linhaTimbre("Município/UF", [previa.municipio, previa.uf].filter(Boolean).join("/"),
+                    [atual.municipio, atual.uf].filter(Boolean).join("/"))}
+      ${logoDetalhe}
+      <span class="detalhe">É o cabeçalho da ficha impressa. Campo vazio na base nunca apaga o que já está aqui; desmarque para manter o timbre atual.</span></span>
+    </label>
+    <p style="color:var(--muted)">Marque as <strong>suas</strong> alocações na matriz. Os estudantes das turmas marcadas vêm junto, com matrícula e nome.</p>
+    <div class="previa-lista">${itens || "<p>Nenhuma alocação ativa na matriz da base.</p>"}</div>
+    <button id="confirmarImportacao" type="button">Confirmar importação das marcadas</button>`;
+  $("confirmarImportacao").addEventListener("click", confirmarImportacao);
+}
+
+function confirmarImportacao(){
+  const escolhidas = [...document.querySelectorAll("[data-previa]:checked")]
+    .map(el => previa.alocacoes[Number(el.dataset.previa)].id_alocacao_base);
+  if(!escolhidas.length) return alert("Marque pelo menos uma alocação sua na prévia.");
+  const botao = $("confirmarImportacao");
+  botao.disabled = true; botao.textContent = "Importando…";
+  google.script.run
+    .withSuccessHandler(resultado => {
+      previa = null; desenharPrevia();
+      aplicarEstado(resultado.estado);
+      $("painelBase").hidden = true;
+      alert(`Importação concluída: ${resultado.alocacoes.inseridas} alocação(ões) nova(s), ` +
+        `${resultado.estudantes.inseridas} estudante(s) novo(s), ` +
+        `${resultado.estudantes.inalteradas + resultado.estudantes.atualizadas} já conhecido(s). ` +
+        `Timbre da escola atualizado para a ficha impressa. Nada foi escrito na Base Comum.`);
+    })
+    .withFailureHandler(erro => {
+      botao.disabled = false; botao.textContent = "Confirmar importação das marcadas";
+      alert("Não consegui importar: " + erro.message);
+    })
+    .confirmarImportacao($("enderecoBase").value, escolhidas, $("previaConfig").checked);
+}
+
+$("lerBase").addEventListener("click", () => {
+  if(!temBackend()) return alert("Esta prévia está fora da planilha; a leitura da base funciona no aplicativo instalado.");
+  const botao = $("lerBase");
+  botao.disabled = true; botao.textContent = "Lendo a base…";
+  google.script.run
+    .withSuccessHandler(resultado => {
+      botao.disabled = false; botao.textContent = "Ler da Base Comum";
+      previa = resultado; desenharPrevia();
+    })
+    .withFailureHandler(erro => {
+      botao.disabled = false; botao.textContent = "Ler da Base Comum";
+      alert("Não consegui ler a Base Comum: " + erro.message);
+    })
+    .lerBaseComum($("enderecoBase").value);
+});
+
+/* ---------- resumo anual (mesma regra da tela Ano) ---------- */
+
+/* Média de cada período: a do período aberto vem do cálculo da ficha (só
+   conta como fechada se houve algum lançamento — sinal, nota ou extra);
+   a dos outros períodos é a média manual guardada. Sem média = null,
+   nunca zero inventado. */
+function mediasDosPeriodos(estudante){
+  return (dados.periodos || []).map(p => {
+    const pid = String(p.id_periodo);
+    if(pid === estado.periodoId){
+      const houveLancamento =
+        Object.values(estudante.sinais).some(s => s) ||
+        estado.ficha.componentes.some(c => notaComponente(estudante,c) !== null &&
+          (c.tipo !== "atvs" || Object.values(estudante.sinais).some(s => s))) ||
+        (numero(estudante.extra) || 0) > 0;
+      return houveLancamento ? mediaBimestre(estudante) : null;
+    }
+    return numero(estudante.mediasManuais[pid]);
+  });
+}
+
+/* Situação anual com exatamente os cortes da tela Ano: média anual ≥ 6,0
+   aprova direto; de 2,5 a menos de 6,0 vai para recuperação precisando de
+   15 − (média anual × 2); (média anual × 2 + prova) ÷ 3 ≥ 5,0 aprova com
+   recuperação; abaixo de 2,5 é retido sem recuperação. Sem média em algum
+   período, não classifica: "sem fechamento completo". */
+function resumoAnual(estudante){
+  const r = regras();
+  const periodos = dados.periodos || [];
+  const pesos = pesosPeriodos();
+  const medias = mediasDosPeriodos(estudante);
+  const completa = periodos.length > 0 && medias.every(m => m !== null);
+  const somaPesos = pesos.reduce((a,b) => a+b, 0);
+  const total = medias.reduce((soma,m,j) => soma + (m || 0) * pesos[j], 0);
+  const meta = r.mediaAprovacao * somaPesos;
+  const mediaAnual = completa && somaPesos ? total / somaPesos : null;
+  const prova = numero(estudante.recuperacao);
+  const especial = numero(estudante.especial);
+  // Quanto precisa, em média, nos períodos que faltam (considerando pesos).
+  const pesosRestantes = medias.reduce((soma,m,j) => soma + (m === null ? pesos[j] : 0), 0);
+  const precisaProximo = !completa && pesosRestantes > 0
+    ? (meta - total) / pesosRestantes : null;
+  const resumo = {medias, pesos, completa, total, meta, mediaAnual, prova, especial,
+    precisa: null, precisaEspecial: null, finalRecuperacao: null, finalEspecial: null,
+    precisaProximo, chave: "sem-fechamento", situacao: "Sem fechamento completo"};
+  if(!completa) return resumo;
+  const divisor = r.recuperacaoPesoMedia + 1;
+  const precisaProva = Math.max(0, r.recuperacaoMedia * divisor - mediaAnual * r.recuperacaoPesoMedia);
+  if(mediaAnual >= r.mediaAprovacao){
+    resumo.chave = "aprovado-direto"; resumo.situacao = "Aprovado direto";
+  }else if(r.recuperacaoCorte !== null && mediaAnual < r.recuperacaoCorte){
+    resumo.chave = "retido"; resumo.situacao = "Retido por nota (sem recuperação)";
+  }else{
+    resumo.precisa = precisaProva;
+    if(prova === null){
+      resumo.chave = "recuperacao"; resumo.situacao = "Em recuperação";
+    }else{
+      resumo.finalRecuperacao = (mediaAnual * r.recuperacaoPesoMedia + prova) / divisor;
+      if(resumo.finalRecuperacao >= r.recuperacaoMedia){
+        resumo.chave = "aprovado-recuperacao"; resumo.situacao = "Aprovado com recuperação";
+      }else if(r.especialAtiva && turmaConcluinte()){
+        // Portaria-SEI nº 356/2019, art. 16: concluinte que não fechou nos
+        // exames finais tem Avaliação Especial; recálculo só se a nota
+        // especial for maior que a do exame final.
+        resumo.precisaEspecial = precisaProva;
+        if(especial === null){
+          resumo.chave = "especial"; resumo.situacao = "Avaliação Especial";
+        }else{
+          const notaVale = Math.max(prova, especial);
+          resumo.finalEspecial = (mediaAnual * r.recuperacaoPesoMedia + notaVale) / divisor;
+          if(resumo.finalEspecial >= r.recuperacaoMedia){
+            resumo.chave = "aprovado-especial";
+            resumo.situacao = "Aprovado na Avaliação Especial";
+          }else{
+            resumo.chave = "retido";
+            resumo.situacao = "Retido por nota (Avaliação Especial insuficiente)";
+          }
+        }
+      }else{
+        resumo.chave = "retido"; resumo.situacao = "Retido por nota (recuperação insuficiente)";
+      }
+    }
+  }
+  return resumo;
+}
+
+/* ---------- documentos de relatório em outra aba (preto e branco) ---------- */
+
+/* Documento de papel comum a todos os relatórios: timbre da escola,
+   Professor · Disciplina · Turma, título, corpo e rodapé com a marca do
+   Visto! em tamanho legível. Nasce preto e branco porque impressora
+   colorida é escassa na escola: fundo branco, texto e bordas pretos,
+   logos em tons de cinza. A barra do topo não imprime e avisa se o logo
+   institucional falhar ao carregar, em vez de ele sumir em silêncio. */
+function documentoRelatorio(opcoes){
+  const alocacao = alocacaoAtual();
+  const cfg = dados.config || {};
+  const municipioUf = [cfg.municipio, cfg.uf].filter(Boolean).join(" – ").toUpperCase();
+  const hoje = new Date().toLocaleDateString("pt-BR");
+  const paisagem = opcoes.orientacao !== "retrato";
+  const logoHtml = cfg.logo_timbre
+    ? `<img id="logoTimbre" src="${esc(cfg.logo_timbre)}" alt="Logo da escola" onerror="logoFalhou()">` : "";
+  const barraLogo = cfg.logo_timbre
+    ? `<label><input type="checkbox" id="mostrarLogo" checked> Mostrar o logo da escola</label>` : "";
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>${esc(opcoes.tituloDocumento)}</title>
+<script>
+  function logoFalhou(){
+    var img = document.getElementById("logoTimbre");
+    if(img) img.style.display = "none";
+    var aviso = document.getElementById("avisoLogo");
+    if(aviso) aviso.hidden = false;
+  }
+<\/script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#dddddd;color:#000000;font-family:Arial,Helvetica,sans-serif}
+  .barra-previa{position:sticky;top:0;background:#eeeeee;border-bottom:1px solid #000000;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:2}
+  .barra-previa button{background:#666666;color:#ffffff;border:0;border-radius:6px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+  .barra-previa button.imprimir{background:#000000;padding:9px 16px}
+  .barra-previa button[aria-pressed="true"]{background:#000000;box-shadow:inset 0 0 0 2px #ffffff}
+  .barra-previa label{font-size:.95rem}
+  .grupo-orientacao{display:flex;gap:6px;align-items:center}
+  #avisoLogo,#avisoPagina{font-weight:700}
+  .folha{--fator:1;background:#ffffff;padding:10px 14px 14px;margin:14px auto;box-shadow:0 2px 14px #999999}
+  .folha.paisagem{width:min(97vw,277mm)}
+  .folha.retrato{width:min(97vw,190mm)}
+  .timbre{display:flex;align-items:center;gap:16px;border-bottom:2px solid #000000;padding-bottom:calc(8px * var(--fator))}
+  .timbre img{height:calc(52px * var(--fator));max-width:130px;object-fit:contain;filter:grayscale(100%)}
+  .timbre .escola{font-size:calc(1.05rem * var(--fator));font-weight:800;text-transform:uppercase}
+  .timbre .linha{font-size:calc(.85rem * var(--fator))}
+  .identificacao{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:calc(7px * var(--fator)) 0 0;font-size:calc(.92rem * var(--fator))}
+  h1{text-align:center;font-size:calc(1rem * var(--fator));margin:calc(5px * var(--fator)) 0 calc(7px * var(--fator));text-transform:uppercase}
+  h2.secao{font-size:calc(.98rem * var(--fator));margin:calc(14px * var(--fator)) 0 calc(5px * var(--fator));text-transform:uppercase;border-bottom:1px solid #000000;padding-bottom:3px}
+  table{border-collapse:collapse;width:100%;font-size:calc(10.5px * var(--fator))}
+  th,td{border:1px solid #000000;padding:calc(2.6px * var(--fator)) 3px;text-align:center;vertical-align:middle}
+  thead{display:table-header-group}
+  th{font-size:calc(9.5px * var(--fator));text-transform:uppercase}
+  th.atividade{width:46px;text-transform:none;font-size:calc(9.5px * var(--fator))}
+  th.nota{width:58px}
+  td.nome-papel,th.nome-papel{text-align:left;font-weight:600}
+  td.sinal-papel{font-weight:700;font-size:calc(11px * var(--fator))}
+  td.media-papel{font-weight:800;font-size:calc(12px * var(--fator))}
+  td.assinatura-papel{height:max(24px,calc(34px * var(--fator)))}
+  th.assinatura-papel{width:44%}
+  .mini-papel{display:block;font-size:calc(8px * var(--fator));font-weight:400;text-transform:none}
+  .rodape{margin-top:calc(8px * var(--fator));font-size:calc(.82rem * var(--fator));display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .assinatura{margin:calc(26px * var(--fator)) auto 0;text-align:center;width:320px}
+  .assinatura .linha-assinatura{border-top:1px solid #000000;padding-top:4px}
+  .marca{display:flex;align-items:center;gap:9px;margin-top:calc(14px * var(--fator));border-top:1px solid #000000;padding-top:calc(8px * var(--fator));font-size:calc(.9rem * var(--fator))}
+  .marca img{width:calc(42px * var(--fator));height:calc(42px * var(--fator));filter:grayscale(100%)}
+  .grupos-mural{display:grid;grid-template-columns:1fr 1fr;gap:calc(14px * var(--fator));margin-top:calc(8px * var(--fator))}
+  .grupo-mural{border:2px solid #000000;border-radius:10px;padding:calc(12px * var(--fator)) 16px;page-break-inside:avoid}
+  .grupo-mural h2{margin:0 0 calc(8px * var(--fator));font-size:calc(1.35rem * var(--fator));text-transform:uppercase}
+  .grupo-mural ol{margin:0;padding-left:26px;font-size:calc(1.22rem * var(--fator));line-height:1.5;font-weight:600}
+  /* Com "caber em uma página" ligado, os extras compactam junto (timbre,
+     rodapé, assinatura e marca) para a folha fechar numa página só sem
+     apertar fonte nem linha de escrita abaixo dos pisos. */
+  .folha.cabendo .timbre img{height:calc(34px * var(--fator))}
+  .folha.cabendo .identificacao{margin-top:calc(4px * var(--fator))}
+  .folha.cabendo h1{margin:calc(3px * var(--fator)) 0 calc(5px * var(--fator))}
+  .folha.cabendo th,.folha.cabendo td{padding-top:calc(1.6px * var(--fator));padding-bottom:calc(1.6px * var(--fator))}
+  .folha.cabendo .rodape{margin-top:calc(5px * var(--fator))}
+  .folha.cabendo .assinatura{margin-top:calc(16px * var(--fator))}
+  .folha.cabendo .marca{margin-top:calc(8px * var(--fator));padding-top:calc(5px * var(--fator))}
+  .folha.cabendo .marca img{width:calc(26px * var(--fator));height:calc(26px * var(--fator))}
+  .folha.cabendo .timbre{padding-bottom:calc(5px * var(--fator))}
+  .folha.cabendo table{line-height:1.12}
+  .folha.cabendo th,.folha.cabendo td{padding-top:calc(1.2px * var(--fator));padding-bottom:calc(1.2px * var(--fator))}
+  .folha.cabendo .rodape{font-size:calc(.78rem * var(--fator));line-height:1.25}
+  .folha.cabendo .assinatura{margin-top:calc(8px * var(--fator))}
+  .folha.cabendo .marca{font-size:calc(.75rem * var(--fator));margin-top:calc(4px * var(--fator));padding-top:calc(3px * var(--fator))}
+  .folha.cabendo .marca img{width:calc(20px * var(--fator));height:calc(20px * var(--fator))}
+  .folha.cabendo .timbre .escola{font-size:calc(1rem * var(--fator))}
+  .folha.cabendo .timbre .linha{font-size:calc(.8rem * var(--fator));line-height:1.2}
+  .folha.cabendo .identificacao{font-size:calc(.88rem * var(--fator))}
+  .folha.cabendo h1{font-size:calc(.95rem * var(--fator))}
+  .folha.cabendo td.assinatura-papel{padding-top:0;padding-bottom:0}
+  .folha.cabendo .assinatura{margin:calc(10px * var(--fator)) 0 0 auto;width:300px}
+  .folha.cabendo .marca{margin-top:calc(-20px * var(--fator));border-top:0;padding-top:0}
+  @media print{
+    body{background:#ffffff}
+    .barra-previa{display:none!important}
+    .folha{padding:0;margin:0;width:auto!important;box-shadow:none}
+    tr{page-break-inside:avoid}
+  }
+</style>
+<style id="regraPagina">@page{size:A4 ${paisagem ? "landscape" : "portrait"};margin:8mm}</style>
+</head>
+<body>
+<div class="barra-previa">
+  <button type="button" class="imprimir" onclick="window.print()">Imprimir / gerar PDF</button>
+  <span class="grupo-orientacao" role="group" aria-label="Orientação da página">
+    <button type="button" id="btnRetrato" aria-pressed="${paisagem ? "false" : "true"}">Retrato</button>
+    <button type="button" id="btnPaisagem" aria-pressed="${paisagem ? "true" : "false"}">Paisagem</button>
+  </span>
+  <label><input type="checkbox" id="caberPagina"> Caber em uma página</label>
+  ${barraLogo}
+  <span id="avisoPagina" hidden></span>
+  <span id="avisoLogo" hidden>O logo da escola não carregou nesta prévia. Confira o endereço ou o arquivo do logo no Visto! — a folha sai sem ele se imprimir agora.</span>
+  <span>Confira a folha e decida: imprimir ou salvar em PDF pelo próprio navegador.</span>
+</div>
+<div class="folha ${paisagem ? "paisagem" : "retrato"}" id="folha">
+  <div class="timbre">
+    ${logoHtml}
+    <div>
+      <div class="escola">${esc(cfg.nome_escola || "Escola")}</div>
+      ${cfg.subtitulo_escola ? `<div class="linha">${esc(cfg.subtitulo_escola)}</div>` : ""}
+      ${cfg.endereco ? `<div class="linha">Endereço: ${esc(cfg.endereco)}</div>` : ""}
+      ${municipioUf ? `<div class="linha"><strong>${esc(municipioUf)}</strong></div>` : ""}
+    </div>
+  </div>
+  <div class="identificacao">
+    <span><strong>Professor:</strong> ${esc(alocacao.nome_professor || "")}</span>
+    <span><strong>Disciplina:</strong> ${esc(alocacao.nome_disciplina)}</span>
+    <span><strong>Turma:</strong> ${esc(alocacao.nome_turma)}</span>
+  </div>
+  <h1>${esc(opcoes.tituloFolha)}</h1>
+  ${opcoes.corpo}
+  <div class="rodape">
+    <div>${opcoes.rodape || ""}</div>
+    <div>Gerado em ${hoje}</div>
+  </div>
+  ${opcoes.assinatura ? `<div class="assinatura"><div class="linha-assinatura">${esc(alocacao.nome_professor || "Professor(a)")}</div></div>` : ""}
+  <div class="marca"><img src="${ICONE_VISTO_PB}" alt="Ícone do Visto!"><span><strong>Visto!</strong> — caderneta de avaliação contínua</span></div>
+</div>
+<script>
+  /* Orientação e "caber em uma página" desta prévia. A última escolha de
+     cada relatório fica lembrada no navegador (localStorage), sem quebrar
+     se ele estiver indisponível. Pisos de legibilidade do caber: fonte da
+     tabela nunca abaixo de 9px (fator mínimo 9/10,5) e linha de assinatura
+     nunca abaixo de 24px — espaço real de escrita. Se nem no piso couber,
+     pagina com cabeçalho repetido e avisa, sem cortar ninguém. */
+  var orientacao = "${paisagem ? "paisagem" : "retrato"}";
+  var chavePreferencia = "visto-impressao-${esc(opcoes.relatorio || "relatorio")}";
+  var FATOR_MINIMO = 9 / 10.5;
+  var folha = document.getElementById("folha");
+  var caixaCaber = document.getElementById("caberPagina");
+  var avisoPagina = document.getElementById("avisoPagina");
+  try{
+    var guardada = JSON.parse(window.localStorage.getItem(chavePreferencia) || "null");
+    if(guardada){
+      if(guardada.orientacao === "retrato" || guardada.orientacao === "paisagem") orientacao = guardada.orientacao;
+      caixaCaber.checked = !!guardada.caber;
+    }
+  }catch(e){ /* sem localStorage: vale o padrão do relatório */ }
+  function guardarPreferencia(){
+    try{
+      window.localStorage.setItem(chavePreferencia,
+        JSON.stringify({orientacao: orientacao, caber: caixaCaber.checked}));
+    }catch(e){ /* preferência é conforto, não requisito */ }
+  }
+  function alturaUtilPx(){
+    var mm = (orientacao === "paisagem" ? 210 : 297) - (caixaCaber.checked ? 12 : 16); /* A4 menos margens (6mm no caber, 8mm normal) */
+    return mm * 96 / 25.4;
+  }
+  function alturaConteudo(){
+    return folha.offsetHeight - 24; /* padding da tela; no papel é zero */
+  }
+  function ajustarUmaPagina(){
+    var alvo = alturaUtilPx(), fator = 1, altura = 0, i;
+    for(i = 0; i < 5; i++){
+      folha.style.setProperty("--fator", fator);
+      altura = alturaConteudo();
+      if(altura <= alvo) break;
+      var novo = fator * alvo / altura;
+      if(novo <= FATOR_MINIMO){
+        fator = FATOR_MINIMO;
+        folha.style.setProperty("--fator", fator);
+        altura = alturaConteudo();
+        break;
+      }
+      fator = novo;
+    }
+    if(altura > alvo * 1.02){
+      var paginas = Math.max(2, Math.ceil(altura / alvo));
+      avisoPagina.textContent = "Não coube em uma página sem ficar ilegível — sai em cerca de " +
+        paginas + " páginas, com o cabeçalho repetido. Ninguém foi cortado da lista.";
+    }else{
+      avisoPagina.textContent = "Cabe em uma página " +
+        (orientacao === "paisagem" ? "paisagem" : "retrato") + ".";
+    }
+    avisoPagina.hidden = false;
+  }
+  function aplicarFolha(){
+    folha.className = "folha " + orientacao + (caixaCaber.checked ? " cabendo" : "");
+    document.getElementById("regraPagina").textContent =
+      "@page{size:A4 " + (orientacao === "paisagem" ? "landscape" : "portrait") +
+      ";margin:" + (caixaCaber.checked ? "6mm" : "8mm") + "}";
+    document.getElementById("btnRetrato").setAttribute("aria-pressed", orientacao === "retrato" ? "true" : "false");
+    document.getElementById("btnPaisagem").setAttribute("aria-pressed", orientacao === "paisagem" ? "true" : "false");
+    if(caixaCaber.checked) ajustarUmaPagina();
+    else{
+      folha.style.setProperty("--fator", 1);
+      avisoPagina.hidden = true;
+    }
+    guardarPreferencia();
+  }
+  document.getElementById("btnRetrato").addEventListener("click", function(){
+    orientacao = "retrato"; aplicarFolha();
+  });
+  document.getElementById("btnPaisagem").addEventListener("click", function(){
+    orientacao = "paisagem"; aplicarFolha();
+  });
+  caixaCaber.addEventListener("change", aplicarFolha);
+  var caixa = document.getElementById("mostrarLogo");
+  if(caixa){ caixa.addEventListener("change", function(){
+    var img = document.getElementById("logoTimbre");
+    if(img) img.style.display = caixa.checked ? "" : "none";
+    aplicarFolha();
+  }); }
+  var imgLogo = document.getElementById("logoTimbre");
+  if(imgLogo) imgLogo.addEventListener("load", aplicarFolha);
+  window.addEventListener("load", aplicarFolha);
+  aplicarFolha();
+<\/script>
+</body>
+</html>`;
+}
+
+/* Ficha do período, no modelo de papel do professor: ATIVIDADES com os
+   sinais, NOTAS com os componentes ativos, extra quando houver e MÉDIA. */
+function gerarHtmlFicha(){
+  const alocacao = alocacaoAtual(), periodo = periodoAtual(), ficha = estado.ficha;
+  const cfg = dados.config || {};
+  const ano = cfg.ano_letivo || periodo.ano_letivo || "";
+  const ativos = ficha.componentes.filter(c => c.ativo);
+  const temExtra = ficha.estudantes.some(e => (numero(e.extra) || 0) > 0);
+  const cabAtividades = ficha.atividades.map(a =>
+    `<th class="atividade">${esc(a.rotulo)}</th>`).join("");
+  const cabNotas = ativos.map(c =>
+    `<th class="nota">${esc(c.nome)}${c.tipo === "composto" ? '<span class="mini-papel">(simulado + redação) ÷ 2</span>' : ""}</th>`).join("");
+  const linhas = ficha.estudantes.map((estudante,i) => {
+    const n = String(i+1).padStart(2,"0");
+    const sinais = ficha.atividades.map(a =>
+      `<td class="sinal-papel">${esc(estudante.sinais[a.id] || "")}</td>`).join("");
+    const notas = ativos.map(c =>
+      `<td>${fmt(notaComponente(estudante,c))}</td>`).join("");
+    const extra = temExtra
+      ? `<td>${(numero(estudante.extra) || 0) > 0 ? fmt(numero(estudante.extra)) : ""}</td>` : "";
+    return `<tr><td>${n}</td><td class="nome-papel">${esc(estudante.nome)}</td>${sinais}${notas}${extra}<td>${n}</td><td class="media-papel">${fmt(mediaBimestre(estudante))}</td></tr>`;
+  }).join("");
+  return documentoRelatorio({
+    tituloDocumento: `Relação de notas — ${alocacao.nome_turma} · ${alocacao.nome_disciplina} · ${periodo.nome_periodo}`,
+    tituloFolha: `Relação de notas ${ano} – ${periodo.nome_periodo}`,
+    orientacao: "paisagem", relatorio: "ficha-periodo",
+    assinatura: true,
+    corpo: `<table>
+    <thead>
+      <tr>
+        <th rowspan="2">Nº</th><th rowspan="2" class="nome-papel">Nome completo</th>
+        <th colspan="${ficha.atividades.length}">Atividades</th>
+        <th colspan="${ativos.length + (temExtra ? 1 : 0)}">Notas</th>
+        <th rowspan="2">Nº</th><th rowspan="2">Média</th>
+      </tr>
+      <tr>${cabAtividades}${cabNotas}${temExtra ? '<th class="nota">Extra</th>' : ""}</tr>
+    </thead>
+    <tbody>${linhas}</tbody>
+  </table>`,
+    rodape: `Sinais das atividades: <strong>++</strong> tudo feito · <strong>+-</strong> parcial · <strong>-+</strong> menos da metade · <strong>--</strong> não entregue.<br>
+    ATVS: 10 pontos divididos igualmente entre as atividades do período. Ponto extra soma depois da média dos componentes, sem passar de 10,0.`
+  });
+}
+
+function gerarHtmlFichaAnual(){
+  const alocacao = alocacaoAtual(), ficha = estado.ficha;
+  const cfg = dados.config || {};
+  const periodos = dados.periodos || [];
+  const ano = cfg.ano_letivo || (periodos[0] && periodos[0].ano_letivo) || "";
+  const pesos = pesosPeriodos();
+  const meta = regras().mediaAprovacao * pesos.reduce((a,b) => a+b, 0);
+  const cabPeriodos = periodos.map((p,j) => `<th class="nota">${esc(p.nome_periodo)}${pesos[j] !== 1 ? `<span class="mini-papel">peso ${fmt(pesos[j])}</span>` : ""}</th>`).join("");
+  const linhas = ficha.estudantes.map((estudante,i) => {
+    const n = String(i+1).padStart(2,"0");
+    const r = resumoAnual(estudante);
+    const celulas = r.medias.map(m => `<td>${m === null ? "—" : fmt(m)}</td>`).join("");
+    return `<tr><td>${n}</td><td class="nome-papel">${esc(estudante.nome)}</td>${celulas}` +
+      `<td><strong>${fmt(r.total)}</strong></td><td class="media-papel">${r.mediaAnual === null ? "—" : fmt(r.mediaAnual)}</td>` +
+      `<td>${esc(r.situacao)}</td><td>${n}</td></tr>`;
+  }).join("");
+  return documentoRelatorio({
+    tituloDocumento: `Ficha anual — ${alocacao.nome_turma} · ${alocacao.nome_disciplina}`,
+    tituloFolha: `Relação de notas ${ano} – ano letivo`,
+    orientacao: "paisagem", relatorio: "ficha-anual",
+    assinatura: true,
+    corpo: `<table>
+    <thead><tr><th>Nº</th><th class="nome-papel">Nome completo</th>${cabPeriodos}<th class="nota">Total de pontos / ${fmt(meta)}</th><th class="nota">Média anual</th><th>Situação</th><th>Nº</th></tr></thead>
+    <tbody>${linhas}</tbody>
+  </table>`,
+    rodape: `${textoRegra()}<br>
+    “—” é período ainda sem média fechada: o total soma só os períodos fechados e a situação só é classificada com o ano completo.`
+  });
+}
+
+function gerarHtmlAssinatura(titulo, dataIso){
+  const alocacao = alocacaoAtual(), ficha = estado.ficha;
+  const data = dataIso
+    ? dataIso.split("-").reverse().join("/")
+    : new Date().toLocaleDateString("pt-BR");
+  const linhas = ficha.estudantes.map((estudante,i) =>
+    `<tr><td>${String(i+1).padStart(2,"0")}</td><td class="nome-papel">${esc(estudante.nome)}</td>` +
+    `<td>${esc(estudante.matricula || "")}</td><td class="assinatura-papel"></td></tr>`).join("");
+  return documentoRelatorio({
+    tituloDocumento: `Lista de assinatura — ${alocacao.nome_turma} · ${alocacao.nome_disciplina}`,
+    tituloFolha: `${titulo || "Lista de assinatura"} — ${data}`,
+    orientacao: "retrato", relatorio: "assinatura",
+    assinatura: true,
+    corpo: `<table>
+    <thead><tr><th>Nº</th><th class="nome-papel">Nome completo</th><th class="nota">Matrícula</th><th class="assinatura-papel">Assinatura</th></tr></thead>
+    <tbody>${linhas}</tbody>
+  </table>`,
+    rodape: `Total: <strong>${ficha.estudantes.length} estudante(s)</strong> na lista. Assinatura do professor/aplicador abaixo.`
+  });
+}
+
+function gerarHtmlGrupos(){
+  const alocacao = alocacaoAtual();
+  const sorteio = estado.gruposMural;
+  const blocos = sorteio.grupos.map((grupo,i) =>
+    `<div class="grupo-mural"><h2>Grupo ${i+1}</h2><ol>${grupo.map(nome =>
+      `<li>${esc(nome)}</li>`).join("")}</ol></div>`).join("");
+  const total = sorteio.grupos.reduce((soma,g) => soma + g.length, 0);
+  return documentoRelatorio({
+    tituloDocumento: `Grupos de trabalho — ${alocacao.nome_turma} · ${alocacao.nome_disciplina}`,
+    tituloFolha: `Grupos de trabalho — ${alocacao.nome_disciplina} · ${alocacao.nome_turma}`,
+    orientacao: "retrato", relatorio: "grupos",
+    corpo: `<div class="grupos-mural">${blocos}</div>`,
+    rodape: `${sorteio.grupos.length} grupo(s) · ${total} estudante(s) · sorteado a partir de ${esc(sorteio.baseTexto)}.`
+  });
+}
+
+function gerarHtmlMapa(modo){
+  const alocacao = alocacaoAtual(), periodo = periodoAtual(), ficha = estado.ficha;
+  const cfg = dados.config || {};
+  const ano = cfg.ano_letivo || periodo.ano_letivo || "";
+  if(modo === "ano"){
+    const periodos = dados.periodos || [];
+    const cab = periodos.map(p => `<th class="nota">${esc(p.nome_periodo)}</th>`).join("");
+    const linhas = ficha.estudantes.map((estudante,i) => {
+      const r = resumoAnual(estudante);
+      const celulas = r.medias.map(m => `<td>${m === null ? "—" : fmt(m)}</td>`).join("");
+      return `<tr><td>${String(i+1).padStart(2,"0")}</td><td class="nome-papel">${esc(estudante.nome)}</td>${celulas}` +
+        `<td class="media-papel">${r.mediaAnual === null ? "—" : fmt(r.mediaAnual)}</td><td>${esc(r.situacao)}</td></tr>`;
+    }).join("");
+    return documentoRelatorio({
+      tituloDocumento: `Mapa de notas do ano — ${alocacao.nome_turma} · ${alocacao.nome_disciplina}`,
+      tituloFolha: `Mapa de notas ${ano} – ano letivo`,
+      orientacao: "paisagem", relatorio: "mapa-ano",
+      corpo: `<table><thead><tr><th>Nº</th><th class="nome-papel">Nome completo</th>${cab}<th class="nota">Média anual</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table>`,
+      rodape: `“—” é período ainda sem média fechada. Situação classificada só com o ano completo. ${textoRegra()}`
+    });
+  }
+  const ativos = ficha.componentes.filter(c => c.ativo);
+  const temExtra = ficha.estudantes.some(e => (numero(e.extra) || 0) > 0);
+  const cab = ativos.map(c =>
+    `<th class="nota">${esc(c.nome)}${c.tipo === "composto" ? '<span class="mini-papel">(simulado + redação) ÷ 2</span>' : ""}</th>`).join("");
+  const linhas = ficha.estudantes.map((estudante,i) => {
+    const notas = ativos.map(c => `<td>${fmt(notaComponente(estudante,c))}</td>`).join("");
+    const extra = temExtra
+      ? `<td>${(numero(estudante.extra) || 0) > 0 ? fmt(numero(estudante.extra)) : ""}</td>` : "";
+    return `<tr><td>${String(i+1).padStart(2,"0")}</td><td class="nome-papel">${esc(estudante.nome)}</td>${notas}${extra}` +
+      `<td class="media-papel">${fmt(mediaBimestre(estudante))}</td></tr>`;
+  }).join("");
+  return documentoRelatorio({
+    tituloDocumento: `Mapa de notas — ${alocacao.nome_turma} · ${alocacao.nome_disciplina} · ${periodo.nome_periodo}`,
+    tituloFolha: `Mapa de notas ${ano} – ${periodo.nome_periodo}`,
+    orientacao: "paisagem", relatorio: "mapa-periodo",
+    corpo: `<table><thead><tr><th>Nº</th><th class="nome-papel">Nome completo</th>${cab}${temExtra ? '<th class="nota">Extra</th>' : ""}<th class="nota">Média</th></tr></thead><tbody>${linhas}</tbody></table>`,
+    rodape: `Componentes ativos do período com o mesmo peso; ponto extra soma depois da média dos componentes, sem passar de 10,0.`
+  });
+}
+
+function gerarHtmlSituacao(){
+  const alocacao = alocacaoAtual(), ficha = estado.ficha;
+  const cfg = dados.config || {};
+  const ano = cfg.ano_letivo || "";
+  const secoes = [
+    {chave:"aprovado-direto", titulo:"Aprovados direto"},
+    {chave:"aprovado-recuperacao", titulo:"Aprovados com recuperação"},
+    {chave:"recuperacao", titulo:"Em recuperação"},
+    {chave:"especial", titulo:"Convocados para a Avaliação Especial"},
+    {chave:"aprovado-especial", titulo:"Aprovados na Avaliação Especial"},
+    {chave:"retido", titulo:"Retidos por nota"},
+    {chave:"sem-fechamento", titulo:"Sem fechamento completo"}
+  ];
+  const porChave = {};
+  secoes.forEach(s => { porChave[s.chave] = []; });
+  ficha.estudantes.forEach((estudante,i) => {
+    porChave[resumoAnual(estudante).chave].push({estudante, numero: i+1, resumo: resumoAnual(estudante)});
+  });
+  const corpo = secoes.map(secao => {
+    const itens = porChave[secao.chave];
+    if(!itens.length && secao.chave !== "recuperacao" && secao.chave !== "aprovado-direto") return "";
+    const linhas = itens.map(({estudante, numero: n, resumo: r}) => {
+      let detalhe = "—";
+      if(r.chave === "recuperacao") detalhe = `precisa de <strong>${fmt(r.precisa)}</strong> na prova`;
+      else if(r.chave === "especial") detalhe = `precisa de <strong>${fmt(r.precisaEspecial)}</strong> na prova especial (exame final ${fmt(r.prova)})`;
+      else if(r.chave === "aprovado-especial") detalhe = `especial ${fmt(r.especial)} · final ${fmt(r.finalEspecial)}`;
+      else if(r.chave === "aprovado-recuperacao") detalhe = `prova ${fmt(r.prova)} · final ${fmt(r.finalRecuperacao)}`;
+      else if(r.chave === "retido" && r.finalEspecial !== null) detalhe = `especial ${fmt(r.especial)} · final ${fmt(r.finalEspecial)}`;
+      else if(r.chave === "retido" && r.prova !== null) detalhe = `prova ${fmt(r.prova)} · final ${fmt(r.finalRecuperacao)}`;
+      else if(r.chave === "sem-fechamento"){
+        const faltam = (dados.periodos || []).filter((p,j) => r.medias[j] === null)
+          .map(p => esc(p.nome_periodo)).join(", ");
+        detalhe = `falta fechar: ${faltam}`;
+      }
+      return `<tr><td>${String(n).padStart(2,"0")}</td><td class="nome-papel">${esc(estudante.nome)}</td>` +
+        `<td>${r.mediaAnual === null ? "—" : fmt(r.mediaAnual)}</td><td>${detalhe}</td></tr>`;
+    }).join("");
+    return `<h2 class="secao">${secao.titulo} (${itens.length})</h2>` +
+      (itens.length
+        ? `<table><thead><tr><th>Nº</th><th class="nome-papel">Nome completo</th><th class="nota">Média anual</th><th>Detalhe</th></tr></thead><tbody>${linhas}</tbody></table>`
+        : `<p>Nenhum estudante nesta situação.</p>`);
+  }).join("");
+  const contagens = secoes.map(s => `${s.titulo}: <strong>${porChave[s.chave].length}</strong>`).join(" · ");
+  return documentoRelatorio({
+    tituloDocumento: `Aprovados e recuperação — ${alocacao.nome_turma} · ${alocacao.nome_disciplina}`,
+    tituloFolha: `Aprovados e recuperação ${ano}`,
+    orientacao: "retrato", relatorio: "situacao",
+    assinatura: true,
+    corpo,
+    rodape: `${contagens}.<br>${textoRegra()}`
+  });
+}
+
+/* Abre a prévia em outra aba, do mesmo jeito que os relatórios do EduPonto
+   já abrem no Apps Script: janela nova e documento gerado nela. */
+function abrirPrevia(html, nomeFolha){
+  const aba = window.open("", "_blank");
+  if(!aba) return alert("O navegador bloqueou a nova aba. Libere janelas pop-up para este site e toque de novo em “" + nomeFolha + "”.");
+  aba.document.open();
+  aba.document.write(html);
+  aba.document.close();
+}
+function abrirPreviaFicha(){
+  if(!estado.ficha) return alert("Importe uma turma da Base Comum antes de visualizar a ficha.");
+  abrirPrevia(gerarHtmlFicha(), "Visualizar ficha");
+}
+
+/* ---------- menu Relatórios ---------- */
+
+function baseGruposAtual(){
+  const presentes = selecionadosValidos();
+  return presentes.length
+    ? {chaves: presentes, texto: `${presentes.length} presente(s) marcado(s) em Aula`}
+    : {chaves: estado.ficha.estudantes.map(e => e.chave), texto: "turma inteira (ninguém marcado em Aula)"};
+}
+function desenharRelatorios(){
+  const temFicha = !!estado.ficha;
+  document.querySelectorAll("[data-relatorio]").forEach(botao => {
+    botao.disabled = !temFicha || (botao.dataset.relatorio === "grupos" && !estado.gruposMural);
+  });
+  $("sortearGruposMural").disabled = !temFicha;
+  if(!temFicha){
+    $("baseGrupos").textContent = "Importe uma turma da Base Comum para gerar relatórios.";
+    $("previaGruposMural").innerHTML = "";
+    return;
+  }
+  const alocacao = alocacaoAtual();
+  if(!$("tituloAssinatura").value)
+    $("tituloAssinatura").value = "Avaliação de " + alocacao.nome_disciplina;
+  if(!$("dataAssinatura").value)
+    $("dataAssinatura").value = new Date().toISOString().slice(0,10);
+  $("baseGrupos").textContent = "Base do sorteio: " + baseGruposAtual().texto + ".";
+  $("usarSorteioAula").hidden = !estado.ultimoSorteioGrupos || !!estado.gruposMural;
+  $("sortearGruposMural").textContent = estado.gruposMural ? "Sortear de novo" : "Sortear grupos";
+  $("previaGruposMural").innerHTML = estado.gruposMural
+    ? estado.gruposMural.grupos.map((grupo,i) =>
+        `<strong>Grupo ${i+1}:</strong> ${grupo.map(esc).join(", ")}`).join("<br>")
+    : "Nenhum grupo sorteado ainda para a folha do mural.";
+}
+function sortearGruposMural(){
+  if(!estado.ficha) return;
+  const base = baseGruposAtual();
+  if(base.chaves.length < 2) return alert("É preciso pelo menos dois estudantes para formar grupos.");
+  const escolhido = $("tamanhoGrupoMural").value;
+  const tamanho = Math.max(2, Math.min(base.chaves.length,
+    Math.floor(Number(escolhido === "outro" ? $("tamanhoGrupoMuralOutro").value : escolhido)) || 2));
+  const totalGrupos = Math.ceil(base.chaves.length / tamanho);
+  const grupos = Array.from({length: totalGrupos}, () => []);
+  embaralhar(base.chaves).forEach((chave,posicao) =>
+    grupos[posicao % totalGrupos].push(nomeDaChave(chave)));
+  estado.gruposMural = {grupos, baseTexto: base.texto, tamanho};
+  desenharRelatorios();
+}
+function abrirRelatorio(tipo){
+  if(!estado.ficha) return alert("Importe uma turma da Base Comum antes de gerar relatórios.");
+  if(tipo === "ficha-periodo") return abrirPrevia(gerarHtmlFicha(), "Visualizar ficha do período");
+  if(tipo === "ficha-anual") return abrirPrevia(gerarHtmlFichaAnual(), "Visualizar ficha anual");
+  if(tipo === "assinatura") return abrirPrevia(
+    gerarHtmlAssinatura($("tituloAssinatura").value.trim(), $("dataAssinatura").value),
+    "Visualizar lista de assinatura");
+  if(tipo === "grupos"){
+    if(!estado.gruposMural) return alert("Sorteie os grupos antes de visualizar a folha do mural.");
+    return abrirPrevia(gerarHtmlGrupos(), "Visualizar folha do mural");
+  }
+  if(tipo === "mapa") return abrirPrevia(gerarHtmlMapa($("modoMapa").value), "Visualizar mapa de notas");
+  if(tipo === "situacao") return abrirPrevia(gerarHtmlSituacao(), "Visualizar aprovados e recuperação");
+}
+
+/* ---------- logo da escola guardado no próprio Visto! ---------- */
+
+let logoExibido = null;  // evita redesenhar a prévia a cada lançamento
+function desenharLogoConfig(){
+  if(!dados) return;
+  const cfg = dados.config || {};
+  const logo = cfg.logo_timbre || "";
+  if(logo === logoExibido) return;
+  logoExibido = logo;
+  $("logoPrevia").innerHTML = logo
+    ? `<img src="${esc(logo)}" alt="Logo da escola guardado no Visto!">`
+    : "Sem logo ainda";
+  $("removerLogo").disabled = !logo;
+  $("statusLogo").textContent = logo
+    ? (cfg.logo_origem === "BASE"
+        ? "Logo atual veio da Base Comum e aparece no cabeçalho de todos os relatórios."
+        : "Logo atual está guardado no Visto! e aparece no cabeçalho de todos os relatórios.")
+    : "Sem logo: os relatórios saem só com o nome da escola. Envie a imagem ou cole o endereço acima.";
+}
+function guardarLogo(valor, mensagem){
+  if(!temBackend()) return alert("Esta prévia está fora da planilha; o logo é guardado no aplicativo instalado.");
+  $("statusLogo").textContent = "Guardando o logo…";
+  google.script.run
+    .withSuccessHandler(resultado => {
+      dados.config.logo_timbre = resultado.logo_timbre;
+      dados.config.logo_origem = resultado.logo_origem;
+      logoExibido = null;
+      desenharLogoConfig();
+  desenharPaineisPasso3();
+      $("statusLogo").textContent = mensagem;
+    })
+    .withFailureHandler(erro => {
+      $("statusLogo").textContent = "Não consegui guardar o logo: " + erro.message;
+    })
+    .salvarLogoEscola(valor);
+}
+/* Reduz a imagem no navegador até caber na célula da planilha (limite do
+   backend: 45 mil caracteres de data URI), mantendo proporção e legibilidade
+   no cabeçalho impresso em tons de cinza. */
+function reduzirImagemLogo(arquivo, pronto, falhou){
+  const leitor = new FileReader();
+  leitor.onerror = () => falhou("não consegui ler o arquivo");
+  leitor.onload = () => {
+    const imagem = new Image();
+    imagem.onerror = () => falhou("o arquivo não parece uma imagem PNG ou JPG");
+    imagem.onload = () => {
+      let lado = 400;
+      const tentar = () => {
+        const escala = Math.min(1, lado / Math.max(imagem.width, imagem.height));
+        const tela = document.createElement("canvas");
+        tela.width = Math.max(1, Math.round(imagem.width * escala));
+        tela.height = Math.max(1, Math.round(imagem.height * escala));
+        const ctx = tela.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, tela.width, tela.height);
+        ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
+        let uri = tela.toDataURL("image/png");
+        if(uri.length > 44000) uri = tela.toDataURL("image/jpeg", 0.85);
+        if(uri.length > 44000 && lado > 120){ lado = Math.round(lado * 0.7); return tentar(); }
+        if(uri.length > 44000) return falhou("a imagem continua grande demais mesmo reduzida");
+        pronto(uri);
+      };
+      tentar();
+    };
+    imagem.src = leitor.result;
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+/* ---------- interações da ficha ---------- */
+
+document.querySelectorAll("[data-tela]").forEach(el => el.addEventListener("click", () => {
+  estado.tela = el.dataset.tela;
+  desenhar();
+}));
+$("alocacao").addEventListener("change", e => {
+  estado.alocacaoId = e.target.value;
+  montarFicha(); desenhar();
+});
+$("periodo").addEventListener("change", e => {
+  estado.periodoId = e.target.value;
+  montarFicha(); desenhar();
+});
+$("atividadeAtual").addEventListener("change", e => {
+  estado.atividadeAtual = Number(e.target.value);
+  desenhar();
+});
+$("selecionarPresentes").addEventListener("click", () => {
+  estado.selecionados = estado.ficha.estudantes.map(e => e.chave);
+  desenhar();
+});
+$("limparPresentes").addEventListener("click", () => { estado.selecionados = []; desenhar(); });
+$("presentesMaisMais").addEventListener("click", () => {
+  const presentes = selecionadosValidos();
+  if(!presentes.length) return alert("Marque primeiro quem está presente.");
+  const atividade = estado.ficha.atividades[estado.atividadeAtual];
+  estado.ficha.estudantes.forEach(e => {
+    if(presentes.includes(e.chave)) e.sinais[atividade.id] = "++";
+  });
+  desenhar(); salvar();
+});
+$("adicionarAtividade").addEventListener("click", () => {
+  if(!estado.ficha) return;
+  if(estado.ficha.atividades.length >= 8) return alert("O limite é de 8 atividades por período.");
+  estado.ficha.atividades.push({
+    id: estado.alocacaoId + "|" + estado.periodoId + "|atv" + Date.now(),
+    rotulo: "Nova atividade", ordem: estado.ficha.atividades.length + 1,
+    status: "ATIVA", criadoEm: ""
+  });
+  desenhar(); salvar();
+});
+$("removerAtividade").addEventListener("click", () => {
+  if(!estado.ficha) return;
+  if(estado.ficha.atividades.length <= 1) return alert("É preciso manter pelo menos uma atividade.");
+  const removida = estado.ficha.atividades.pop();
+  estado.ficha.atividadesRemovidas.push(removida.id);
+  estado.ficha.estudantes.forEach(e => delete e.sinais[removida.id]);
+  estado.atividadeAtual = Math.min(estado.atividadeAtual, estado.ficha.atividades.length-1);
+  desenhar(); salvar();
+});
+$("adicionarComponente").addEventListener("click", () => {
+  const nome = $("novoComponente").value.trim();
+  if(!nome) return alert("Escreva o nome do componente.");
+  estado.ficha.componentes.push({
+    id: estado.alocacaoId + "|" + estado.periodoId + "|comp" + Date.now(),
+    nome, tipo: "nota", ativo: true, ordem: estado.ficha.componentes.length + 1
+  });
+  $("novoComponente").value = "";
+  desenhar(); salvar();
+});
+$("selecionarTodos").addEventListener("click", () => {
+  estado.selecionados = estado.ficha.estudantes.map(e => e.chave);
+  desenhar();
+});
+$("limparSelecao").addEventListener("click", () => { estado.selecionados = []; desenhar(); });
+$("aplicarMassa").addEventListener("click", () => {
+  const chaves = selecionadosValidos();
+  if(!chaves.length) return alert("Selecione pelo menos um estudante nos checkboxes — ou use “Selecionar turma inteira”.");
+  const valor = numero($("valorMassa").value);
+  if(valor === null) return alert("Informe um valor entre 0 e 10.");
+  const destino = $("destinoMassa").value;
+  const motivo = $("motivoMassa").value.trim();
+  let descricao;
+  const alvos = estado.ficha.estudantes.filter(e => chaves.includes(e.chave));
+  if(destino === "extra"){
+    if(!motivo) return alert("Escreva o motivo do ponto extra, por exemplo: campanha de arrecadação de alimentos.");
+    alvos.forEach(estudante => {
+      const atual = numero(estudante.extra) || 0;
+      estudante.extra = $("somarExtra").checked ? Math.min(10, atual + valor) : valor;
+      estudante.motivoExtra = estudante.motivoExtra && !estudante.motivoExtra.includes(motivo)
+        ? `${estudante.motivoExtra}; ${motivo}` : motivo;
+    });
+    descricao = `${fmt(valor)} de ponto extra (${motivo})`;
+  }else{
+    const id = destino.slice("componente:".length);
+    const componente = estado.ficha.componentes.find(c => c.id === id);
+    if(!componente) return alert("Esse componente não está mais ativo.");
+    alvos.forEach(estudante => { estudante.notas[id] = valor; });
+    descricao = `nota ${fmt(valor)} em ${componente.nome}`;
+  }
+  desenhar(); salvar();
+  alert(`${descricao} aplicado a ${alvos.length} estudante${alvos.length===1?"":"s"}.`);
+});
+
+function presentesParaSorteio(){
+  const selecionados = selecionadosValidos();
+  return selecionados.length ? [...selecionados] : estado.ficha.estudantes.map(e => e.chave);
+}
+function nomeDaChave(chave){
+  const estudante = estado.ficha.estudantes.find(e => e.chave === chave);
+  return estudante ? estudante.nome : chave;
+}
+function embaralhar(lista){
+  const copia = [...lista];
+  for(let i=copia.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [copia[i],copia[j]] = [copia[j],copia[i]];
+  }
+  return copia;
+}
+function sortearGrupos(tamanho){
+  const presentes = presentesParaSorteio();
+  if(presentes.length < 2) return alert("É preciso pelo menos dois estudantes presentes para formar grupos.");
+  tamanho = Math.max(2, Math.min(presentes.length, Math.floor(tamanho) || 2));
+  const totalGrupos = Math.ceil(presentes.length/tamanho);
+  const grupos = Array.from({length:totalGrupos}, () => []);
+  embaralhar(presentes).forEach((chave,posicao) => grupos[posicao%totalGrupos].push(chave));
+  estado.ultimoSorteioGrupos = grupos.map(grupo => grupo.map(nomeDaChave));
+  $("resultadoSorteio").innerHTML = `<div class="resultado-sorteio">${grupos.map((grupo,i) => `
+    <div class="grupo-sorteado"><strong>Grupo ${i+1}</strong><ul>
+      ${grupo.map(chave => `<li>${esc(nomeDaChave(chave))}</li>`).join("")}
+    </ul></div>`).join("")}</div>`;
+}
+document.querySelectorAll("[data-grupo]").forEach(el => el.addEventListener("click", () => {
+  sortearGrupos(Number(el.dataset.grupo));
+}));
+$("sortearGrupos").addEventListener("click", () => sortearGrupos(Number($("tamanhoGrupo").value)));
+$("sortearUm").addEventListener("click", () => {
+  let presentes = presentesParaSorteio();
+  if($("semRepetir").checked){
+    const restantes = presentes.filter(c => !estado.jaSorteados.includes(c));
+    if(!restantes.length){
+      estado.jaSorteados = [];
+      alert("Todos os presentes já foram sorteados. O sorteio recomeçou.");
+    }else presentes = restantes;
+  }
+  const chave = presentes[Math.floor(Math.random()*presentes.length)];
+  if($("semRepetir").checked && !estado.jaSorteados.includes(chave)) estado.jaSorteados.push(chave);
+  $("resultadoSorteio").innerHTML = `<div class="sorteado">🎲 ${esc(nomeDaChave(chave))}</div>`;
+});
+$("reiniciarSorteio").addEventListener("click", () => {
+  estado.jaSorteados = [];
+  $("resultadoSorteio").innerHTML = "";
+});
+$("salvarAgora").addEventListener("click", salvarAgora);
+$("visualizarFicha").addEventListener("click", abrirPreviaFicha);
+document.querySelectorAll("[data-relatorio]").forEach(botao =>
+  botao.addEventListener("click", () => abrirRelatorio(botao.dataset.relatorio)));
+$("sortearGruposMural").addEventListener("click", sortearGruposMural);
+$("tamanhoGrupoMural").addEventListener("change", e => {
+  $("tamanhoGrupoMuralOutro").hidden = e.target.value !== "outro";
+});
+$("usarSorteioAula").addEventListener("click", () => {
+  if(!estado.ultimoSorteioGrupos) return;
+  const total = estado.ultimoSorteioGrupos.reduce((soma,g) => soma + g.length, 0);
+  estado.gruposMural = {grupos: estado.ultimoSorteioGrupos,
+    baseTexto: `sorteio feito na Aula (${total} estudante(s))`,
+    tamanho: Math.max(...estado.ultimoSorteioGrupos.map(g => g.length))};
+  desenharRelatorios();
+});
+$("arquivoLogo").addEventListener("change", e => {
+  const arquivo = e.target.files && e.target.files[0];
+  if(!arquivo) return;
+  $("statusLogo").textContent = "Reduzindo a imagem para guardar na planilha…";
+  reduzirImagemLogo(arquivo,
+    uri => guardarLogo(uri, "Logo guardado no Visto! Ele aparece no cabeçalho de todos os relatórios."),
+    motivo => { $("statusLogo").textContent = "Não consegui usar essa imagem: " + motivo + "."; });
+  e.target.value = "";
+});
+$("usarEnderecoLogo").addEventListener("click", () => {
+  const endereco = $("enderecoLogo").value.trim();
+  if(!endereco) return alert("Cole o endereço da imagem ou o link do arquivo do logo no Drive.");
+  guardarLogo(endereco, "Logo guardado no Visto! Ele aparece no cabeçalho de todos os relatórios.");
+});
+$("removerLogo").addEventListener("click", () => {
+  if(!confirm("Remover o logo da escola dos relatórios?")) return;
+  guardarLogo("", "Logo removido. Os relatórios saem só com o nome da escola.");
+});
+
+
+/* ---------- passo 3: uso individual, lista colada e regras ---------- */
+
+let previaListaAtual = [];
+
+function normalizarNomeTela(nome){
+  return String(nome || "").toLowerCase()
+    .replace(/[áàâãä]/g,"a").replace(/[éèêë]/g,"e").replace(/[íìîï]/g,"i")
+    .replace(/[óòôõö]/g,"o").replace(/[úùûü]/g,"u").replace(/ç/g,"c")
+    .replace(/\s+/g," ").trim();
+}
+
+function desenharPaineisPasso3(){
+  if(!dados) return;
+  const cfg = dados.config || {};
+  const preencher = (id, valor) => {
+    const el = $(id);
+    if(el && document.activeElement !== el && !el.value) el.value = valor || "";
+  };
+  preencher("avEscola", cfg.nome_escola);
+  preencher("avMunicipio", cfg.municipio);
+  preencher("avUf", cfg.uf);
+  preencher("avProfessor", cfg.nome_professor);
+  preencher("avAno", cfg.ano_letivo);
+  const r = regras();
+  const preencherRegra = (id, valor) => {
+    const el = $(id);
+    if(el && document.activeElement !== el) el.value = valor;
+  };
+  preencherRegra("regraTipoPeriodos", r.periodosTipo);
+  preencherRegra("regraMedia", r.mediaAprovacao);
+  preencherRegra("regraRecMedia", r.recuperacaoMedia);
+  preencherRegra("regraRecPeso", r.recuperacaoPesoMedia);
+  preencherRegra("regraCorte", r.recuperacaoCorte === null ? "" : r.recuperacaoCorte);
+  if(document.activeElement !== $("regraEspecial")) $("regraEspecial").checked = r.especialAtiva;
+  desenharPeriodosRegras();
+  desenharGestaoEstudantes();
+  desenharResumoConfig();
+  const turma = turmaAtual();
+  $("turmaConcluinteAtual").checked = turmaConcluinte();
+  $("turmaConcluinteAtual").disabled = !turma;
+}
+
+function nomesPadraoPeriodos(tipo){
+  if(tipo === "TRIMESTRE") return ["1º trimestre","2º trimestre","3º trimestre"];
+  if(tipo === "SEMESTRE") return ["1º semestre","2º semestre"];
+  return ["1º bimestre","2º bimestre","3º bimestre","4º bimestre"];
+}
+
+function desenharPeriodosRegras(){
+  const tipo = $("regraTipoPeriodos").value || regras().periodosTipo;
+  const nomes = nomesPadraoPeriodos(tipo);
+  const atuais = dados.periodos || [];
+  const pesos = pesosPeriodos();
+  const mesmoTipo = tipo === regras().periodosTipo && atuais.length === nomes.length;
+  $("regraPeriodos").innerHTML = nomes.map((nomePadrao, j) => `
+    <label>Período ${j+1} <input type="text" data-periodo-nome="${j}" style="width:150px"
+      value="${esc(mesmoTipo && atuais[j] ? atuais[j].nome_periodo : nomePadrao)}"></label>
+    <label>Peso <input type="number" data-periodo-peso="${j}" min="0.1" step="0.5" style="width:70px"
+      value="${esc(mesmoTipo ? (pesos[j] || 1) : 1)}"></label>`).join("");
+}
+
+function desenharGestaoEstudantes(){
+  const caixa = $("gestaoEstudantes");
+  const alocacao = alocacaoAtual();
+  if(!alocacao || String(alocacao.origem || "").toUpperCase() !== "AVULSO"){
+    caixa.innerHTML = "<p style=\"color:var(--muted)\">Abra uma turma de uso individual para editar ou excluir estudantes em massa. Turma da Base Comum se atualiza relendo a base.</p>";
+    $("excluirSelecionadosAvulso").disabled = true;
+    return;
+  }
+  $("excluirSelecionadosAvulso").disabled = false;
+  const estudantes = estado.ficha ? estado.ficha.estudantes : [];
+  caixa.innerHTML = estudantes.length ? `<div class="previa-lista">${estudantes.map(e => `
+    <label class="previa-item">
+      <input type="checkbox" data-gestao="${esc(e.chave)}">
+      <span><input type="text" data-gestao-nome="${esc(e.chave)}" value="${esc(e.nome)}" style="width:min(320px,70vw)">
+      <span class="detalhe">matrícula <input type="text" data-gestao-matricula="${esc(e.chave)}" value="${esc(e.matricula || "")}" style="width:120px"></span></span>
+    </label>`).join("")}</div>
+    <button type="button" id="salvarEdicoesAvulso" class="secundario">Salvar edições de nome/matrícula</button>`
+    : "<p style=\"color:var(--muted)\">Nenhum estudante ainda nesta turma — cole a lista de assinatura aqui em cima.</p>";
+  const botao = $("salvarEdicoesAvulso");
+  if(botao) botao.addEventListener("click", salvarEdicoesAvulso);
+}
+
+function chamarBackend(metodo, argumentos, sucesso, statusId){
+  if(!temBackend()) return alert("Esta prévia está fora da planilha; a ação funciona no aplicativo instalado.");
+  google.script.run
+    .withSuccessHandler(sucesso)
+    .withFailureHandler(erro => {
+      if(statusId) $(statusId).textContent = "Não consegui: " + erro.message;
+      else alert("Não consegui: " + erro.message);
+    })[metodo].apply(null, argumentos);
+}
+
+function salvarEdicoesAvulso(){
+  const atualizacoes = [...document.querySelectorAll("[data-gestao-nome]")].map(el => ({
+    chave: el.dataset.gestaoNome,
+    nome: el.value,
+    matricula: document.querySelector(`[data-gestao-matricula="${CSS.escape(el.dataset.gestaoNome)}"]`).value
+  }));
+  chamarBackend("atualizarEstudantesAvulsos", [estado.alocacaoId, atualizacoes], resultado => {
+    aplicarEstado(resultado.estado);
+    $("statusAvulso").textContent = "Edições salvas.";
+  }, "statusAvulso");
+}
+
+/* Classifica a lista colada: novo, duplicado na lista, já existe, problema. */
+function classificarListaColada(texto){
+  const alocacao = alocacaoAtual();
+  const existentes = alocacao
+    ? (dados.estudantes || []).filter(e => String(e.id_turma_base) === String(alocacao.id_turma_base))
+    : [];
+  const matriculasExistentes = new Set(existentes.map(e => String(e.numero_matricula || "")).filter(Boolean));
+  const nomesExistentes = new Set(existentes.map(e => normalizarNomeTela(e.nome_completo)));
+  const vistosMatricula = new Set(), vistosNome = new Set();
+  const linhas = [];
+  String(texto || "").split(/\r?\n/).forEach(bruta => {
+    const linha = bruta.trim();
+    if(!linha) return;
+    const partes = linha.split(/\t|;|,/).map(p => p.trim()).filter(p => p !== "");
+    const normalizada = normalizarNomeTela(linha);
+    if(/matricula/.test(normalizada) && /nome/.test(normalizada)) return; // cabeçalho
+    let matricula = "", nome = "";
+    if(partes.length >= 2){
+      const pareceMatricula = valor => /^[0-9][0-9.\-/]*$/.test(valor.replace(/\s/g, ""));
+      if(pareceMatricula(partes[0])){ matricula = partes[0]; nome = partes.slice(1).join(" "); }
+      else if(pareceMatricula(partes[partes.length-1])){
+        matricula = partes[partes.length-1]; nome = partes.slice(0,-1).join(" ");
+      }else nome = partes.join(" ");
+    }else nome = partes[0] || "";
+    nome = nome.replace(/\s+/g, " ").trim();
+    let classe, detalhe;
+    if(!nome || nome.length < 3){ classe = "problema"; detalhe = "sem nome reconhecível"; }
+    else if((matricula && vistosMatricula.has(matricula)) || vistosNome.has(normalizarNomeTela(nome))){
+      classe = "duplicado"; detalhe = "repetido na própria lista";
+    }else if((matricula && matriculasExistentes.has(matricula)) || nomesExistentes.has(normalizarNomeTela(nome))){
+      classe = "ja-existe"; detalhe = "já está na turma — recolar não duplica";
+    }else{
+      classe = "novo";
+      detalhe = matricula ? "novo" : "novo, sem matrícula (chave pelo nome — confira homônimos)";
+    }
+    if(matricula) vistosMatricula.add(matricula);
+    if(nome) vistosNome.add(normalizarNomeTela(nome));
+    linhas.push({matricula, nome, classe, detalhe});
+  });
+  return linhas;
+}
+
+function desenharPreviaLista(){
+  const rotulos = {novo:"Novo", duplicado:"Duplicado na lista",
+    "ja-existe":"Já existe", problema:"Problema"};
+  const contagem = classe => previaListaAtual.filter(l => l.classe === classe).length;
+  $("resumoLista").textContent = previaListaAtual.length
+    ? `${previaListaAtual.length} linha(s): ${contagem("novo")} novo(s), ${contagem("ja-existe")} já existe(m), ${contagem("duplicado")} duplicado(s), ${contagem("problema")} problema(s).`
+    : "";
+  $("previaLista").innerHTML = previaListaAtual.length ? `
+    <div class="previa-lista">${previaListaAtual.map((linha,i) => `
+      <label class="previa-item">
+        <input type="checkbox" data-lista="${i}" ${linha.classe === "novo" ? "checked" : ""} ${linha.classe === "problema" || linha.classe === "duplicado" ? "disabled" : ""}>
+        <span><strong>${esc(linha.nome || "(sem nome)")}</strong>${linha.matricula ? " · matrícula " + esc(linha.matricula) : ""}
+        <span class="detalhe">${rotulos[linha.classe]} — ${esc(linha.detalhe)}</span></span>
+      </label>`).join("")}</div>
+    <button type="button" id="confirmarLista">Gravar os marcados na turma</button>` : "";
+  const botao = $("confirmarLista");
+  if(botao) botao.addEventListener("click", () => {
+    const alocacao = alocacaoAtual();
+    if(!alocacao || String(alocacao.origem || "").toUpperCase() !== "AVULSO")
+      return alert("Abra (ou crie) uma turma de uso individual antes de gravar a lista.");
+    const selecionadas = [...document.querySelectorAll("[data-lista]:checked")]
+      .map(el => previaListaAtual[Number(el.dataset.lista)]);
+    if(!selecionadas.length) return alert("Marque pelo menos um estudante novo.");
+    chamarBackend("importarListaAvulsa", [estado.alocacaoId, selecionadas], resultado => {
+      previaListaAtual = [];
+      $("previaLista").innerHTML = "";
+      $("resumoLista").textContent = "";
+      aplicarEstado(resultado.estado);
+      $("statusAvulso").textContent =
+        `Lista gravada: ${resultado.inseridos} novo(s), ${resultado.ja_existiam} já existia(m) sem duplicar.`;
+    }, "statusAvulso");
+  });
+}
+
+/* Ajuste 1 (layout): as duas portas moram na tela Turmas e cada uma abre
+   o seu subpainel; Configurações mostra resumo e só revela campo no Editar. */
+function mostrarPortaTurmas(qual){
+  $("painelBase").hidden = qual !== "base";
+  $("painelAvulso").hidden = qual !== "individual";
+  const alvo = qual === "base" ? $("painelBase") : $("painelAvulso");
+  try{ alvo.scrollIntoView({block:"start"}); }catch(e){ /* prévia sem rolagem */ }
+}
+$("portaBase").addEventListener("click", () => mostrarPortaTurmas("base"));
+$("portaIndividual").addEventListener("click", () => mostrarPortaTurmas("individual"));
+
+function desenharResumoConfig(){
+  const r = regras();
+  const periodos = dados.periodos || [];
+  const nomesTipo = {BIMESTRE:"bimestres", TRIMESTRE:"trimestres", SEMESTRE:"semestres"};
+  const quantidade = periodos.length || (r.periodosTipo === "TRIMESTRE" ? 3 : r.periodosTipo === "SEMESTRE" ? 2 : 4);
+  const um = valor => Number(valor).toFixed(1).replace(".", ",");
+  const pesos = pesosPeriodos();
+  const pesosTexto = pesos.some(peso => peso !== 1)
+    ? ` · pesos ${pesos.map(peso => um(peso)).join(" · ")}` : "";
+  const corte = r.recuperacaoCorte === null ? "sem corte" : `corte ${um(r.recuperacaoCorte)}`;
+  const especial = r.especialAtiva ? "Avaliação Especial ligada" : "Avaliação Especial desligada";
+  $("resumoRegras").textContent =
+    `${quantidade} ${nomesTipo[r.periodosTipo] || "períodos"} · média de aprovação ${um(r.mediaAprovacao)}` +
+    ` · recuperação ≥ ${um(r.recuperacaoMedia)} · ${corte} · ${especial}${pesosTexto}`;
+  $("resumoLogo").textContent = (dados.config || {}).logo_timbre
+    ? "Logo guardado — aparece no cabeçalho dos relatórios, em tons de cinza."
+    : "Sem logo ainda — os relatórios saem só com o nome da escola.";
+}
+function alternarEdicao(idPainel, idBotao, rotuloEditar){
+  const painel = $(idPainel);
+  painel.hidden = !painel.hidden;
+  $(idBotao).textContent = painel.hidden ? rotuloEditar : "Fechar edição";
+  if(!painel.hidden){ try{ painel.scrollIntoView({block:"start"}); }catch(e){ /* idem */ } }
+}
+function fecharEdicaoRegras(){
+  $("painelRegras").hidden = true;
+  $("editarRegras").textContent = "Editar regras";
+}
+$("editarRegras").addEventListener("click", () => alternarEdicao("painelRegras", "editarRegras", "Editar regras"));
+$("editarLogo").addEventListener("click", () => alternarEdicao("painelLogo", "editarLogo", "Editar logo"));
+$("salvarUsoIndividual").addEventListener("click", () => {
+  chamarBackend("salvarUsoIndividual", [{
+    nomeEscola: $("avEscola").value, municipio: $("avMunicipio").value, uf: $("avUf").value,
+    nomeProfessor: $("avProfessor").value, anoLetivo: $("avAno").value
+  }], resultado => {
+    aplicarEstado(resultado.estado);
+    $("statusAvulso").textContent = "Dados da escola salvos. Agora crie a turma e cole a lista.";
+  }, "statusAvulso");
+});
+$("criarTurmaAvulsa").addEventListener("click", () => {
+  chamarBackend("criarTurmaAvulsa", [{
+    nomeTurma: $("avTurma").value, disciplina: $("avDisciplina").value,
+    nivel: $("avNivel").value, concluinte: $("avConcluinte").checked,
+    nomeProfessor: $("avProfessor").value, anoLetivo: $("avAno").value
+  }], resultado => {
+    estado.alocacaoId = resultado.id_alocacao;
+    aplicarEstado(resultado.estado);
+    $("statusAvulso").textContent = "Turma criada e aberta. Cole a lista de assinatura aqui embaixo.";
+  }, "statusAvulso");
+});
+$("preverLista").addEventListener("click", () => {
+  previaListaAtual = classificarListaColada($("listaColada").value);
+  if(!previaListaAtual.length) return alert("Cole a lista primeiro — uma linha por estudante.");
+  desenharPreviaLista();
+});
+$("excluirSelecionadosAvulso").addEventListener("click", () => {
+  const chaves = [...document.querySelectorAll("[data-gestao]:checked")].map(el => el.dataset.gestao);
+  if(!chaves.length) return alert("Marque quem deve sair da turma.");
+  if(!confirm(`Excluir ${chaves.length} estudante(s) da turma? O histórico de notas fica guardado e dá para reativar recolando a lista.`)) return;
+  chamarBackend("atualizarEstudantesAvulsos",
+    [estado.alocacaoId, chaves.map(chave => ({chave, acao: "EXCLUIR"}))], resultado => {
+      aplicarEstado(resultado.estado);
+      $("statusAvulso").textContent = "Selecionados excluídos da turma (histórico preservado).";
+    }, "statusAvulso");
+});
+$("turmaConcluinteAtual").addEventListener("change", e => {
+  const turma = turmaAtual();
+  if(!turma) return;
+  chamarBackend("marcarTurmaConcluinte", [String(turma.id_turma_base), e.target.checked],
+    resultado => aplicarEstado(resultado.estado), "statusAvulso");
+});
+$("regraTipoPeriodos").addEventListener("change", desenharPeriodosRegras);
+$("salvarRegras").addEventListener("click", () => {
+  const periodos = [...document.querySelectorAll("[data-periodo-nome]")].map(el => ({
+    nome: el.value,
+    peso: document.querySelector(`[data-periodo-peso="${el.dataset.periodoNome}"]`).value
+  }));
+  const valores = {
+    mediaAprovacao: $("regraMedia").value,
+    recuperacaoMedia: $("regraRecMedia").value,
+    recuperacaoPesoMedia: $("regraRecPeso").value,
+    recuperacaoCorte: $("regraCorte").value,
+    especialAtiva: $("regraEspecial").checked,
+    periodosTipo: $("regraTipoPeriodos").value,
+    periodos, confirmarRemocao: false
+  };
+  const tentar = () => chamarBackend("salvarRegras", [valores], resultado => {
+    aplicarEstado(resultado.estado);
+    $("statusRegras").textContent = "Regras salvas. Tela Ano e relatórios já usam a regra nova.";
+    fecharEdicaoRegras();
+  }, "statusRegras");
+  if(!temBackend()) return alert("Esta prévia está fora da planilha; as regras salvam no aplicativo instalado.");
+  google.script.run
+    .withSuccessHandler(resultado => {
+      aplicarEstado(resultado.estado);
+      $("statusRegras").textContent = "Regras salvas. Tela Ano e relatórios já usam a regra nova.";
+      fecharEdicaoRegras();
+    })
+    .withFailureHandler(erro => {
+      if(String(erro.message).startsWith("CONFIRMAR_REMOCAO_PERIODOS:")){
+        const detalhe = String(erro.message).replace("CONFIRMAR_REMOCAO_PERIODOS:", "").trim();
+        if(confirm(detalhe + "\n\nEncerrar esses períodos mesmo assim?")){
+          valores.confirmarRemocao = true;
+          tentar();
+        }else $("statusRegras").textContent = "Nada mudou: períodos com lançamento foram mantidos.";
+      }else $("statusRegras").textContent = "Não consegui salvar as regras: " + erro.message;
+    })
+    .salvarRegras(valores);
+});
+
+/* ---------- abertura ---------- */
+
+if(temBackend()){
+  google.script.run
+    .withSuccessHandler(aplicarEstado)
+    .withFailureHandler(erro => {
+      $("cabecalho").textContent = "Não consegui abrir o Visto!: " + erro.message;
+    })
+    .obterEstado();
+}else{
+  $("cabecalho").textContent = "Prévia fora da planilha — instale o passo 3 para usar com a turma real.";
+  atualizarBotaoSalvar();
+  dados = {config:{}, turmas:[], alocacoes:[], estudantes:[], periodos:[],
+    atividades:[], componentes:[], sinais:[], notas:[], extras:[], fechamento:[]};
+  estado.tela = "turmas";
+  desenhar();
+}
+</script>
+</body>
+</html>
